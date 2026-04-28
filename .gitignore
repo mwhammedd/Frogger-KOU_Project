@@ -1,0 +1,16 @@
+# Derleme sonucu oluşan çalıştırılabilir dosyalar
+bin/
+*.exe
+*.o
+*.obj
+
+# VS Code özel ayarları (herkesin kendi ayarı farklı olabilir)
+.vscode/
+
+# Geçici dosyalar ve loglar
+*.log
+build/
+
+# İşletim sistemi çöpleri
+Thumbs.db
+.DS_Store
