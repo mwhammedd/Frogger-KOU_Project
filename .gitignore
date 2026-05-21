@@ -4,6 +4,7 @@ bin/
 *.o
 *.obj
 
+
 # VS Code özel ayarları (herkesin kendi ayarı farklı olabilir)
 .vscode/
 
@@ -14,3 +15,7 @@ build/
 # İşletim sistemi çöpleri
 Thumbs.db
 .DS_Store
+
+#deneme cpp
+src/ 
+*.sandbox.cpp
