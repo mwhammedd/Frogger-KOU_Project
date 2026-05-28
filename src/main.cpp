@@ -25,23 +25,27 @@ int main(int argc, char* argv[]) {
     }
 
     // Pencere ve Renderer oluştur
-    SDL_Window* window = SDL_CreateWindow("Frogger KOU - Ogrenci Projesi", 
+    SDL_Window* window = SDL_CreateWindow("Frogger - Muhammed Emin Aksu - 250229085", 
                                           SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 
                                           SCREEN_WIDTH, SCREEN_HEIGHT, 0);
     
     SDL_Renderer* renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
 
     ///////// 2. OYUN NESNELERİNİ TANIMLA
+    
+    const int SATIR_YUKSEKLIGI = 60; // Her bir şeridin/satırın yüksekliği
+    
     // Kurbağamızı (şimdilik yeşil bir kare) oluşturuyoruz
     SDL_Rect frog;
     frog.w = 50;
     frog.h = 50;
-    frog.x = SCREEN_WIDTH / 2 - frog.w / 2; // Yatayda ortala
-    frog.y = SCREEN_HEIGHT - 70;            // En alt şeride koy
+    //Kurbağanın başlangıç pozisyonu ekranın ortası ve en alt şeritte olacak şekilde ayarlla
+    frog.y = 540 + 5; 
+    frog.x = (SCREEN_WIDTH / 2) - (frog.w / 2); // Yatayda ortala
 
     const int ARABA_SAYISI = 4;
     SDL_Rect arabalar[ARABA_SAYISI];
-    int arabaHizlari[ARABA_SAYISI] = {5 ,-4 ,6, -3}; // Her araba farklı hızda
+    int arabaHizlari[ARABA_SAYISI] = {4, -5, 3, -4}; // Her araba farklı hızda
 
     for(int i = 0; i < ARABA_SAYISI; i++) {
         arabalar[i].w = 100;
