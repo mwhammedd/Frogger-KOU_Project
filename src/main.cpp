@@ -122,7 +122,12 @@ int main(int argc, char* argv[]) {
         SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255); // Yeşil renk
         SDL_RenderFillRect(renderer, &frog);
 
-        // 3. Ekrana Yansıt
+         //3. Arabaları çiz
+        SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255); // Kırmızı
+    for(int i = 0; i < ARABA_SAYISI; i++) {
+        SDL_RenderFillRect(renderer, &arabalar[i]);
+    }
+        // 4. Ekrana Yansıt
         SDL_RenderPresent(renderer);
         
         // İşlemciyi yormamak için çok kısa bekleme (FPS sabitleme başlangıcı)
