@@ -53,7 +53,7 @@ int main(int argc, char* argv[]) {
         // Birbirinin içinden geçmemeleri için başlangıçta araya mesafe koyuyoruz
         arabalar[i].x = -(i * 300); // Biri ekranın dışında beklesin, biri girsin
     }
-    
+
     bool running = true;
     SDL_Event event;
 
@@ -83,6 +83,34 @@ int main(int argc, char* argv[]) {
         if (frog.x + frog.w > SCREEN_WIDTH) frog.x = SCREEN_WIDTH - frog.w;
         if (frog.y < 0) frog.y = 0;
         if (frog.y + frog.h > SCREEN_HEIGHT) frog.y = SCREEN_HEIGHT - frog.h;
+
+       
+       
+        // Araba hareketi
+       for(int i = 0; i < ARABA_SAYISI; i++) {
+        // Hareket ettir
+        arabalar[i].x += arabaHizlari[i];
+
+        // Ekrandan çıkınca başa sar
+        if (arabalar[i].x > SCREEN_WIDTH) {
+            arabalar[i].x = -200;
+        // Opsiyonel: Her seferinde hızı rastgele değişsin istersen (srand eklemeyi unutma)
+            arabaHizlari[i] = (rand() % 5) + 3;
+        }
+
+            if (arabaHizlari[i] < 0 && arabalar[i].x < -arabalar[i].w) {
+            arabalar[i].x = SCREEN_WIDTH; // Sola giden araba bitince sağdan başlasın
+        }
+
+        // Her bir araba için çarpışma kontrolü
+        if (SDL_HasIntersection(&frog, &arabalar[i])) {
+            frog.x = SCREEN_WIDTH / 2 - frog.w / 2;
+            frog.y = SCREEN_HEIGHT - 70;
+            cout << i + 1 << ". arabaya carptin!" << endl;
+        }
+    }
+
+ 
 
         // --- DRAW (Çizim İşlemleri) ---
         
