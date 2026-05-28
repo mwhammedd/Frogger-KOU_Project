@@ -48,13 +48,12 @@ int main(int argc, char* argv[]) {
     int arabaHizlari[ARABA_SAYISI] = {4, -5, 3, -4}; // Her araba farklı hızda
 
     for(int i = 0; i < ARABA_SAYISI; i++) {
-        arabalar[i].w = 100;
+        arabalar[i].w = 90;
         arabalar[i].h = 50;
-        // Her arabayı 120px arayla farklı bir şeride koydum
-        arabalar[i].y = 100 + (i * 120); 
+        arabalar[i].y = 300 + (i * SATIR_YUKSEKLIGI) + 5; 
 
         // Arabalar başlangıçta hepsi ekranın içinde veya dışında dağınık olmalı
-    arabalar[i].x = (i % 2 == 0) ? -100 : SCREEN_WIDTH + 100;
+    arabalar[i].x = (i % 2 == 0) ? -150 : SCREEN_WIDTH + 150;
     }
 
     bool running = true;
@@ -69,12 +68,14 @@ int main(int argc, char* argv[]) {
             }
             
             // Tuş basışlarını yakala
+
+            
             if (event.type == SDL_KEYDOWN) {
                 switch (event.key.keysym.sym) {
-                    case SDLK_UP:    frog.y -= 50; break;
-                    case SDLK_DOWN:  frog.y += 50; break;
-                    case SDLK_LEFT:  frog.x -= 50; break;
-                    case SDLK_RIGHT: frog.x += 50; break;
+                    case SDLK_UP:    frog.y -= SATIR_YUKSEKLIGI; break;
+                    case SDLK_DOWN:  frog.y += SATIR_YUKSEKLIGI; break;
+                    case SDLK_LEFT:  frog.x -= 60; break;
+                    case SDLK_RIGHT: frog.x += 60; break;
                     case SDLK_ESCAPE: running = false; break; // ESC ile çıkış
                 }
             }
@@ -82,11 +83,13 @@ int main(int argc, char* argv[]) {
 
         // --- UPDATE (Mantıksal Güncellemeler) ---
         // Kurbağanın ekrandan dışarı çıkmasını engelle (Boundary Check)
-        if (frog.x < 0) frog.x = 0;
+        //yatayda şerit dışına çıkmaması için
+        if (frog.x < 0) frog.x = 0; 
         if (frog.x + frog.w > SCREEN_WIDTH) frog.x = SCREEN_WIDTH - frog.w;
-        if (frog.y < 0) frog.y = 0;
-        if (frog.y + frog.h > SCREEN_HEIGHT) frog.y = SCREEN_HEIGHT - frog.h;
-
+        // Dikeyde şeritlerin dışına çıkmasın (Grid Sınırları)
+        if (frog.y < 5) frog.y = 5; // En üst şeritten yukarı çıkamaz
+        if (frog.y > 545) frog.y = 545; // En alt güvenli bölgeden aşağı inemez
+       
         // Araba hareketi
        for(int i = 0; i < ARABA_SAYISI; i++) {
         // Hareket ettir
@@ -104,7 +107,7 @@ int main(int argc, char* argv[]) {
             // Kurbağa ile çarpışma kontrolü (Hepsini tek tek kontrol ediyoruz)
             if (SDL_HasIntersection(&frog, &arabalar[i])) {
                 frog.x = SCREEN_WIDTH / 2 - frog.w / 2;
-                frog.y = SCREEN_HEIGHT - 70;
+                frog.y = 545; // Başlangıç pozisyonuna geri döndür
                 cout << "Güm!!!" << i + 1 << ". şeritte kaza yaptın!" << endl;
             }
         }
