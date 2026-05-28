@@ -6,7 +6,7 @@
 
 using namespace std;
 
-// Ekran boyutlarını sabit olarak tanımlamak ileride işini kolaylaştırır
+// Ekran boyutlarını sabit olarak tanımla
 const int SCREEN_WIDTH = 800;
 const int SCREEN_HEIGHT = 600;
 
@@ -25,20 +25,35 @@ int main(int argc, char* argv[]) {
     }
 
     // Pencere ve Renderer oluştur
-    SDL_Window* window = SDL_CreateWindow("Frogger KOU - Ogrenci Projesi", 
+    SDL_Window* window = SDL_CreateWindow("Frogger Clone - Muhammed Emin Aksu", 
                                           SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 
                                           SCREEN_WIDTH, SCREEN_HEIGHT, 0);
     
     SDL_Renderer* renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
 
     // 2. OYUN NESNELERİNİ TANIMLA
-    // Kurbağamızı (şimdilik yeşil bir kare) oluşturuyoruz
+    // Kurbağamızı oluşturuyoruz
     SDL_Rect frog;
     frog.w = 50;
     frog.h = 50;
     frog.x = SCREEN_WIDTH / 2 - frog.w / 2; // Yatayda ortala
     frog.y = SCREEN_HEIGHT - 70;            // En alt şeride koy
+    
+    const int ARABA_SAYISI = 3;
+    SDL_Rect arabalar[ARABA_SAYISI];
+    int arabaHizlari[ARABA_SAYISI] = {5 ,-4 ,6}; // Her araba farklı hızda olsun
+    
+    for(int i = 0; i < ARABA_SAYISI; i++) {
+        arabalar[i].w = 100;
+        arabalar[i].h = 50;
+        // Her arabayı farklı bir şeride koyalım (Örn: 100px arayla)
+        // i=0 -> 200, i=1 -> 300, i=2 -> 400 gibi
+        arabalar[i].y = 200 + (i * 100); 
 
+        // Birbirinin içinden geçmemeleri için başlangıçta araya mesafe koyuyoruz
+        arabalar[i].x = -(i * 300); // Biri ekranın dışında beklesin, biri girsin
+    }
+    
     bool running = true;
     SDL_Event event;
 
