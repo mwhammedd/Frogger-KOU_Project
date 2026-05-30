@@ -122,12 +122,32 @@ int main(int argc, char* argv[]) {
         SDL_RenderClear(renderer);
         
         //2. Yolları (şeritleri) çiz
-        SDL_SetRenderDrawColor(renderer, 40, 40, 40, 255); // Koyu gri
-        for(int i = 0; i < ARABA_SAYISI; i++) {
-            SDL_Rect yolSeridi = {0, 100 + (i * 120), SCREEN_WIDTH, 60};
-            SDL_RenderFillRect(renderer, &yolSeridi);
-        }
+        // En Üst Zafer Şeridi 0.satır (Y: 0)
+        SDL_Rect ustKaldirim = {0, 0, SCREEN_WIDTH, SATIR_YUKSEKLIGI};
+        SDL_SetRenderDrawColor(renderer, 0, 100, 0, 255); // Koyu Yeşil
+        SDL_RenderFillRect(renderer, &ustKaldirim);
 
+        // İleride eklenecek olan Nehir Alanı (Satır 1, 2, 3 -> Y: 60 - 240 arası)
+        SDL_Rect nehirAlani = {0, 60, SCREEN_WIDTH, SATIR_YUKSEKLIGI * 3};
+        SDL_SetRenderDrawColor(renderer, 0, 0, 120, 255); // Mavi Nehir Yatağı
+        SDL_RenderFillRect(renderer, &nehirAlani);
+        
+        // Orijinal Orta Kaldırım (Satır 4 -> Y: 240)
+        SDL_Rect ortaKaldirim = {0, 240, SCREEN_WIDTH, SATIR_YUKSEKLIGI};
+        SDL_SetRenderDrawColor(renderer, 100, 0, 100, 255); // Mor renkli güvenli kaldırım
+        SDL_RenderFillRect(renderer, &ortaKaldirim);
+
+        // Karayolu Şeritleri Arka Planı (Satır 5, 6, 7, 8 -> Y: 300 - 540 arası)
+        SDL_Rect asfalt = {0, 300, SCREEN_WIDTH, SATIR_YUKSEKLIGI * 4};
+        SDL_SetRenderDrawColor(renderer, 40, 40, 40, 255); // Gri asfalt
+        SDL_RenderFillRect(renderer, &asfalt);
+
+        // Başlangıç Kaldırımı (Satır 9 -> Y: 540)
+        SDL_Rect altKaldirim = {0, 540, SCREEN_WIDTH, SATIR_YUKSEKLIGI};
+        SDL_SetRenderDrawColor(renderer, 100, 0, 100, 255); // Mor renkli başlangıç kaldırımı
+        SDL_RenderFillRect(renderer, &altKaldirim);
+
+       
         // 3. Kurbağayı Çiz
         SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255); // Yeşil renk
         SDL_RenderFillRect(renderer, &frog);
