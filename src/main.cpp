@@ -192,6 +192,7 @@ int main(int argc, char* argv[]) {
        
 
     //////// 4. TEMİZLİK VE KAPANIŞ
+    
     SDL_DestroyTexture(kurbagaDokusu);
     SDL_DestroyTexture(arabaDokusu);
     SDL_DestroyRenderer(renderer);
