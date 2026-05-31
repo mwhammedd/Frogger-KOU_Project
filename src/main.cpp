@@ -219,6 +219,38 @@ int main(int argc, char* argv[]) {
                                     kutukler[i].x = SCREEN_WIDTH;
                                 }
                             }
+                // 4. Nehir Mantığı (Sürüklenme ve Boğulma)
+                // Kurbağa ekranın üst kısmındaki nehir alanında mı? (y ekseni 200'den küçükse)
+                if (frog.y < 240 && frog.y > 50) {
+                    bool kutugunUstunde = false;
+                    int suruklenmeHizi = 0;
+
+                    // Kurbağa herhangi bir kütüğe değiyor mu kontrol et
+                    for(int i = 0; i < KUTUK_SAYISI; i++) {
+                        if (SDL_HasIntersection(&frog, &kutukler[i])) {
+                            kutugunUstunde = true;
+                            suruklenmeHizi = kutukHizlari[i];
+                            break; // Bir kütüğe değmesi yeterli, döngüyü kır
+                        }
+                    }
+
+                    if (kutugunUstunde) {
+                        // Kütüğün üstündeyse onunla aynı hızda sürükle
+                        frog.x += suruklenmeHizi;
+                    } 
+                    else {
+                        // Nehirde ama kütüğün üstünde değilse: BOĞULDU!
+                        can--;
+                        if (can > 0) {
+                            frog.x = (SCREEN_WIDTH / 2) - (frog.w / 2);
+                            frog.y = 545;
+                            cout << "Cumburlop! Suya dustun. Kalan Can: " << can << endl;
+                        } else {
+                            cout << "--- GAME OVER! ---" << endl;
+                            isGameOver = true;
+                        }
+                    }
+                }            
                 // Kurbağa ile Çarpışma Kontrolü
                 if (SDL_HasIntersection(&frog, &arabalar[i])) {
                     can--; // Canı 1 azalt
@@ -273,16 +305,7 @@ int main(int argc, char* argv[]) {
         SDL_SetRenderDrawColor(renderer, 100, 0, 100, 255); // Mor renkli başlangıç kaldırımı
         SDL_RenderFillRect(renderer, &altKaldirim);
 
-        
-        // 3. Kurbağayı Çiz (Eski SDL_RenderFillRect yerine)(Eski kod::SDL_RenderCopy ile SDL_RenderCopyEx değiştirdik açı için)
-        // NULL: Görselin tamamı
-        // &frog: Çizileceği hedef kutu
-        // frogAngle: Dönme açısı
-        // NULL: Dönme merkezi (NULL ise tam ortasından döner)
-        // SDL_FLIP_NONE: Ekstra aynalama yapma
-        SDL_RenderCopyEx(renderer, kurbagaDokusu, NULL, &frog, frogAngle, NULL, SDL_FLIP_NONE);
-
-        // 4. Arabaları Çiz (Eski SDL_RenderFillRect yerine)
+        // 3. Arabaları Çiz (Eski SDL_RenderFillRect yerine)
             for(int i = 0; i < ARABA_SAYISI; i++) {
         if (arabaHizlari[i] < 0) {
             // Sola giden arabayı yatayda ters çevirerek çiz (Görsel sola baksın)
@@ -292,10 +315,19 @@ int main(int argc, char* argv[]) {
             SDL_RenderCopy(renderer, arabaDokusu, NULL, &arabalar[i]);
         }
     }
-        // 5. Kütükleri Çiz
+        // 4. Kütükleri Çiz
             for(int i = 0; i < KUTUK_SAYISI; i++) {
             SDL_RenderCopy(renderer, kutukDokusu, NULL, &kutukler[i]);
         }
+        
+        // 5. Kurbağayı Çiz (Eski SDL_RenderFillRect yerine)(Eski kod::SDL_RenderCopy ile SDL_RenderCopyEx değiştirdik açı için)
+        // NULL: Görselin tamamı
+        // &frog: Çizileceği hedef kutu
+        // frogAngle: Dönme açısı
+        // NULL: Dönme merkezi (NULL ise tam ortasından döner)
+        // SDL_FLIP_NONE: Ekstra aynalama yapma
+        SDL_RenderCopyEx(renderer, kurbagaDokusu, NULL, &frog, frogAngle, NULL, SDL_FLIP_NONE);
+
         //// 6.UI (Kullanıcı Arayüzü): Kalan canları sol alt köşeye çiz
         for (int c = 0; c < can; c++) {
             // İkonları küçük tutuyoruz (30x30) ve aralarına boşluk koyarak yan yana diziyoruz
