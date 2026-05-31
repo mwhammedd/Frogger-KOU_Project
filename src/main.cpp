@@ -77,6 +77,9 @@ int main(int argc, char* argv[]) {
     SDL_Texture* arabaDokusu = SDL_CreateTextureFromSurface(renderer, arabaYuzeyi);
     SDL_FreeSurface(arabaYuzeyi); // Yüzeyi temizle
     
+    //Başlangıç değerleri
+    int can = 3;
+
     ///////// 3. ANA OYUN DÖNGÜSÜ
     while (running) {
         // --- INPUT (Girdileri İşle) ---
@@ -127,6 +130,22 @@ int main(int argc, char* argv[]) {
                 frog.x = SCREEN_WIDTH / 2 - frog.w / 2;
                 frog.y = 545; // Başlangıç pozisyonuna geri döndür
                 cout << "Güm!!!" << i + 1 << ". şeritte kaza yaptın!" << endl;
+            
+            //--Çarpışma Kontrolü--//
+                can--; // Canı 1 azalt
+                
+                if (can > 0) {
+                    // Canı kaldıysa başlangıç noktasına geri ışınla
+                    frog.x = (SCREEN_WIDTH / 2) - (frog.w / 2);
+                    frog.y = 545;
+                    cout << "Güm! Kalan Can: " << can << endl;
+                } 
+                else {
+                    // Can sıfırlandıysa oyunu bitir
+                    cout << "--- GAME OVER! ---" << endl;
+                    running = false; // Döngüyü kırar ve ekranı kapatır
+                }
+
             }
         }
 
@@ -180,7 +199,12 @@ int main(int argc, char* argv[]) {
             SDL_RenderCopy(renderer, arabaDokusu, NULL, &arabalar[i]);
         }
     }
-
+                //// UI (Kullanıcı Arayüzü): Kalan canları sol alt köşeye çiz
+        for (int c = 0; c < can; c++) {
+            // İkonları küçük tutuyoruz (30x30) ve aralarına boşluk koyarak yan yana diziyoruz
+            SDL_Rect canIkoni = {20 + (c * 40), SCREEN_HEIGHT - 40, 30, 30}; 
+            SDL_RenderCopy(renderer, kurbagaDokusu, NULL, &canIkoni);
+        }
         // 5. Ekrana Yansıt
         SDL_RenderPresent(renderer);
         
