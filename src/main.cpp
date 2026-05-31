@@ -58,7 +58,7 @@ int main(int argc, char* argv[]) {
     // Kütükler 
         const int KUTUK_SAYISI = 3;
         SDL_Rect kutukler[KUTUK_SAYISI];
-        int kutukHizlari[KUTUK_SAYISI] = {2, -1, 1}; 
+        int kutukHizlari[KUTUK_SAYISI] = {4, -3, 2}; 
         
         // YENİ: Her kütük için farklı genişlikler (Sırasıyla: Uzun, Kısa ve Tehlikeli, Çok Uzun)
         int kutukGenislikleri[KUTUK_SAYISI] = {200, 100, 260}; 
