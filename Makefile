@@ -13,3 +13,13 @@ sandbox:
 # Temizlik kuralı
 clean:
 	del /q bin\*.exe
+
+# ... (Üst kısımdaki eski kodların aynı kalacak) ...
+
+# Sandbox'ı hem derleyip hem çalıştırmak için
+play-sandbox: sandbox
+	./bin/sandbox_test
+
+# Ana oyunu hem derleyip hem çalıştırmak için
+play: all
+	./bin/frogger	

@@ -59,6 +59,24 @@ int main(int argc, char* argv[]) {
     bool running = true;
     SDL_Event event;
 
+        // --- GÖRSEL YÜKLEME BÖLÜMÜ ---
+
+    // 1. Kurbağa Görseli
+    SDL_Surface* kurbagaYuzeyi = IMG_Load("assets/kurbaga.png");
+    if (!kurbagaYuzeyi) {
+        cout << "Kurbağa resmi yüklenemedi! Hata: " << IMG_GetError() << endl;
+    }
+    SDL_Texture* kurbagaDokusu = SDL_CreateTextureFromSurface(renderer, kurbagaYuzeyi);
+    SDL_FreeSurface(kurbagaYuzeyi); // RAM'de yer kaplamasın diye yüzeyi hemen temizliyoruz
+
+    // 2. Araba Görseli
+    SDL_Surface* arabaYuzeyi = IMG_Load("assets/araba.png");
+    if (!arabaYuzeyi) {
+        cout << "Araba resmi yüklenemedi! Hata: " << IMG_GetError() << endl;
+    }
+    SDL_Texture* arabaDokusu = SDL_CreateTextureFromSurface(renderer, arabaYuzeyi);
+    SDL_FreeSurface(arabaYuzeyi); // Yüzeyi temizle
+    
     ///////// 3. ANA OYUN DÖNGÜSÜ
     while (running) {
         // --- INPUT (Girdileri İşle) ---
@@ -148,14 +166,19 @@ int main(int argc, char* argv[]) {
         SDL_RenderFillRect(renderer, &altKaldirim);
 
        
-        // 3. Kurbağayı Çiz
-        SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255); // Yeşil renk
-        SDL_RenderFillRect(renderer, &frog);
+    // 3. Kurbağayı Çiz (Eski SDL_RenderFillRect yerine)
+        // NULL görselin tamamını çizer 
+        SDL_RenderCopy(renderer, kurbagaDokusu, NULL, &frog);
 
-        //4. Arabaları çiz
-        SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255); // Kırmızı
-    for(int i = 0; i < ARABA_SAYISI; i++) {
-        SDL_RenderFillRect(renderer, &arabalar[i]);
+        // 4. Arabaları Çiz (Eski SDL_RenderFillRect yerine)
+            for(int i = 0; i < ARABA_SAYISI; i++) {
+        if (arabaHizlari[i] < 0) {
+            // Sola giden arabayı yatayda ters çevir.
+            SDL_RenderCopyEx(renderer, arabaDokusu, NULL, &arabalar[i], 0, NULL, SDL_FLIP_HORIZONTAL);
+        } else {
+            // Sağa giden arabayı düz çiz
+            SDL_RenderCopy(renderer, arabaDokusu, NULL, &arabalar[i]);
+        }
     }
 
         // 5. Ekrana Yansıt
@@ -169,6 +192,8 @@ int main(int argc, char* argv[]) {
        
 
     //////// 4. TEMİZLİK VE KAPANIŞ
+    SDL_DestroyTexture(kurbagaDokusu);
+    SDL_DestroyTexture(arabaDokusu);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     
