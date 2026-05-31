@@ -44,39 +44,50 @@ int main(int argc, char* argv[]) {
     frog.y = 540 + 5; 
     frog.x = (SCREEN_WIDTH / 2) - (frog.w / 2); // Yatayda ortala
 
-    const int ARABA_SAYISI = 4;
+// --- ARABALAR İÇİN MATEMATİKSEL LEVEL TASARIMI ---
+    const int ARABA_SAYISI = 10; 
     SDL_Rect arabalar[ARABA_SAYISI];
-    int arabaHizlari[ARABA_SAYISI] = {4, -5, 3, -4}; // Her araba farklı hızda
+    int arabaHizlari[ARABA_SAYISI];
 
-    for(int i = 0; i < ARABA_SAYISI; i++) {
-        arabalar[i].w = 90;
-        arabalar[i].h = 50;
-        arabalar[i].y = 300 + (i * SATIR_YUKSEKLIGI) + 5; 
+    // 1. Şerit (y=480) - 2 araba (Ekranı 2'ye böldük)
+    arabalar[0] = {50, 480, 100, 40};  arabaHizlari[0] = 3;
+    arabalar[1] = {(SCREEN_WIDTH / 2) + 50, 480, 100, 40}; arabaHizlari[1] = 3;
 
-        // Arabalar başlangıçta hepsi ekranın içinde veya dışında dağınık olmalı
-    arabalar[i].x = (i % 2 == 0) ? -150 : SCREEN_WIDTH + 150;
-    }
-    // Kütükler 
-        const int KUTUK_SAYISI = 3;
-        SDL_Rect kutukler[KUTUK_SAYISI];
-        int kutukHizlari[KUTUK_SAYISI] = {4, -3, 2}; 
+    // 2. Şerit (y=420) - 3 araba (Ekranı 3'e böldük)
+    arabalar[2] = {50, 420, 100, 40}; arabaHizlari[2] = -2;
+    arabalar[3] = {(SCREEN_WIDTH / 3) + 50, 420, 100, 40}; arabaHizlari[3] = -2;
+    arabalar[4] = {2 * (SCREEN_WIDTH / 3) + 50, 420, 100, 40}; arabaHizlari[4] = -2;
+
+    // 3. Şerit (y=360) - 2 araba
+    arabalar[5] = {150, 360, 100, 40}; arabaHizlari[5] = 4;
+    arabalar[6] = {(SCREEN_WIDTH / 2) + 150, 360, 100, 40}; arabaHizlari[6] = 4;
+
+    // 4. Şerit (y=300) - 3 araba
+    arabalar[7] = {0, 300, 100, 40};   arabaHizlari[7] = -3;
+    arabalar[8] = {(SCREEN_WIDTH / 3), 300, 100, 40};  arabaHizlari[8] = -3;
+    arabalar[9] = {2 * (SCREEN_WIDTH / 3), 300, 100, 40};  arabaHizlari[9] = -3;
+
+// --- KÜTÜKLER İÇİN MATEMATİKSEL LEVEL TASARIMI ---
+    const int KUTUK_SAYISI = 9; 
+    SDL_Rect kutukler[KUTUK_SAYISI];
+    int kutukHizlari[KUTUK_SAYISI];
+
+    // 1. Şerit (y=190) - 3 kütük
+    kutukler[0] = {0, 190, 150, 40};   kutukHizlari[0] = 2;
+    kutukler[1] = {(SCREEN_WIDTH / 3), 190, 150, 40}; kutukHizlari[1] = 2;
+    kutukler[2] = {2 * (SCREEN_WIDTH / 3), 190, 150, 40}; kutukHizlari[2] = 2;
+
+    // 2. Şerit (y=130) - 3 UZUN kütük 
+    kutukler[3] = {50, 130, 200, 40}; kutukHizlari[3] = -3;
+    kutukler[4] = {(SCREEN_WIDTH / 3) + 50, 130, 200, 40}; kutukHizlari[4] = -3;
+    kutukler[5] = {2 * (SCREEN_WIDTH / 3) + 50, 130, 200, 40}; kutukHizlari[5] = -3; 
+
+    // 3. Şerit (y=70) - 3 KISA kütük
+    kutukler[6] = {20, 70, 100, 40};   kutukHizlari[6] = 4;
+    kutukler[7] = {(SCREEN_WIDTH / 3) + 20, 70, 100, 40};  kutukHizlari[7] = 4;
+    kutukler[8] = {2 * (SCREEN_WIDTH / 3) + 20, 70, 100, 40};  kutukHizlari[8] = 4;
         
-        // YENİ: Her kütük için farklı genişlikler (Sırasıyla: Uzun, Kısa ve Tehlikeli, Çok Uzun)
-        int kutukGenislikleri[KUTUK_SAYISI] = {200, 100, 260}; 
-
-        // Kütüklerin başlangıç pozisyonları (Ekranın üst kısmındaki mavi nehir şeritleri)
-        for(int i = 0; i < KUTUK_SAYISI; i++) {
-            kutukler[i].w = kutukGenislikleri[i]; // Sabit 120 yerine diziden çekiyoruz
-            kutukler[i].h = 40;
-            
-            // Uzun kütükler ekrana bir anda "pop" diye düşmesin diye, 
-            // başlangıç x noktasını kendi genişliklerine göre ekran dışına itiyoruz (-kutukGenislikleri[i])
-            kutukler[i].x = (i % 2 == 0) ? -kutukGenislikleri[i] - 50 : SCREEN_WIDTH + 50;
-            
-            // Nehir şeritleri (Üstten ilk 3 satır: y = 60, 120, 180)
-            kutukler[i].y = 60 + (i * SATIR_YUKSEKLIGI) + 10; 
-        }    
-
+    
     bool running = true;
     SDL_Event event;
 
