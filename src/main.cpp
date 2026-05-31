@@ -5,6 +5,8 @@
 #include <iostream>
 #include <string>
 #include <fstream>
+#include <cstdlib> 
+#include <ctime>   
 
 using namespace std;
 
@@ -60,6 +62,10 @@ int main(int argc, char* argv[]) {
     //Kurbağanın başlangıç pozisyonu ekranın ortası ve en alt şeritte olacak şekilde ayarlla
     frog.y = 540 + 5; 
     frog.x = (SCREEN_WIDTH / 2) - (frog.w / 2); // Yatayda ortala
+
+    SDL_Rect bomba = {0, 15, 40, 40}; // Y=15 (En üstteki yeşil şeridin ortası) bomba eklenecek kutu
+    bool isBombaActive = false;
+    Uint32 sonBombaZamani = SDL_GetTicks();
 
     // --- ARABALAR İÇİN MATEMATİKSEL LEVEL TASARIMI ---
     const int ARABA_SAYISI = 10; 
@@ -136,6 +142,11 @@ int main(int argc, char* argv[]) {
     }
     SDL_Texture* kutukDokusu = SDL_CreateTextureFromSurface(renderer, kutukYuzeyi);
     SDL_FreeSurface(kutukYuzeyi);
+
+    // 4. Bomba Görseli
+    SDL_Surface* bombaYuzeyi = IMG_Load("assets/bomb.png");
+    SDL_Texture* bombaDokusu = SDL_CreateTextureFromSurface(renderer, bombaYuzeyi);
+    SDL_FreeSurface(bombaYuzeyi);
     
     //Başlangıç değerleri
     int can = 3; 
@@ -199,12 +210,18 @@ int main(int argc, char* argv[]) {
     Mix_Chunk* suSesi = Mix_LoadWAV("assets/splash.wav");
     Mix_Chunk* levelSesi = Mix_LoadWAV("assets/levelup.wav");
     Mix_Chunk* sureBittiSesi = Mix_LoadWAV("assets/timeout.wav");
+    Mix_Chunk* patlamaSesi = Mix_LoadWAV("assets/bomb.wav");
+
 
     // Yükleme kontrolü
     if (!ziplamaSesi || !kazaSesi || !suSesi || !levelSesi) {
         cout << "Ses dosyalari bulunamadi! Hata: " << Mix_GetError() << endl;
     }
+    if (!patlamaSesi) {
+        cout << "Bomba sesi yuklenemedi! Hata: " << Mix_GetError() << endl;
+    }
 
+    srand(time(0)); // Rastgele sayı üreticisini başlat (bomba için).
     ///////// 3. ANA OYUN DÖNGÜSÜ
     while (running) {
         // --- INPUT (Girdileri İşle) ---
@@ -274,7 +291,7 @@ int main(int argc, char* argv[]) {
             
             if (!isGameOver && !isPaused) { // Sadece oyun bitmemişse VE duraklatılmamışsa hareket et
                             
-             // --- SÜRE HESAPLAMASI ---
+            // --- SÜRE HESAPLAMASI ---
             // Buradaki süre mantığını da bu bloğun içine al ki durunca zaman da dursun!
 
             // --- SÜRE MANTIĞI ---
@@ -298,7 +315,46 @@ int main(int argc, char* argv[]) {
                                 
                         }
                     }
+                    
+            // ==========================================
+            // 6. BOMBA MANTIĞI (Çıkış ve Kaybolma)
+            // ==========================================
+            Uint32 suankiZaman = SDL_GetTicks();
+            
+            if (!isBombaActive) {
+                // Eğer bomba yoksa, 4 saniyede bir çıkma ihtimalini kontrol et
+                if (suankiZaman - sonBombaZamani > 4000) { 
+                    isBombaActive = true;
+                    sonBombaZamani = suankiZaman;
+                    
+                    // Bombayı bitiş çizgisinde (Y=15) rastgele bir X konumuna yerleştir
+                    // X konumu 0 ile (Ekran Genişliği - Bomba Genişliği) arasında olsun
+                    bomba.x = rand() % (SCREEN_WIDTH - bomba.w); 
+                }
+            } else {
+                // Eğer bomba aktifse, 3 saniye sonra kaybolsun
+                if (suankiZaman - sonBombaZamani > 3000) {
+                    isBombaActive = false;
+                    sonBombaZamani = suankiZaman;
+                }
+            }
 
+                // --- Bomba Çarpışma Kontrolü ---
+                if (isBombaActive && SDL_HasIntersection(&frog, &bomba)) {
+                    Mix_PlayChannel(-1, patlamaSesi, 0);                    
+                    can--;
+                    isBombaActive = false; // Çarpınca bomba patlar ve kaybolur
+                    
+                    if (can > 0) {
+                        frog.x = (SCREEN_WIDTH / 2) - (frog.w / 2);
+                        frog.y = 545;
+                        baslangicZamani = SDL_GetTicks(); 
+                        cout << "BOOOM! Bombaya bastin! Kalan Can: " << can << endl;
+                    } else {
+                        cout << "--- GAME OVER! BOMBAYLA PATLADIN ---" << endl;
+                        isGameOver = true;
+                    }
+                }
                         
             // ==========================================
             // 2. ARABA HAREKETİ VE ÇARPIŞMA KONTROLÜ
@@ -487,7 +543,12 @@ int main(int argc, char* argv[]) {
             SDL_RenderCopy(renderer, kutukDokusu, NULL, &kutukler[i]);
         }
         
-        // 5. Kurbağayı Çiz (Eski SDL_RenderFillRect yerine)(Eski kod::SDL_RenderCopy ile SDL_RenderCopyEx değiştirdik açı için)
+        // 5.Bombayı Çiz (Sadece aktifse)
+        if (isBombaActive) {
+            SDL_RenderCopy(renderer, bombaDokusu, NULL, &bomba);
+        }
+
+        // 6. Kurbağayı Çiz (Eski SDL_RenderFillRect yerine)(Eski kod::SDL_RenderCopy ile SDL_RenderCopyEx değiştirdik açı için)
         // NULL: Görselin tamamı
         // &frog: Çizileceği hedef kutu
         // frogAngle: Dönme açısı
@@ -495,7 +556,7 @@ int main(int argc, char* argv[]) {
         // SDL_FLIP_NONE: Ekstra aynalama yapma
         SDL_RenderCopyEx(renderer, kurbagaDokusu, NULL, &frog, frogAngle, NULL, SDL_FLIP_NONE);
 
-        //// 6.UI (Kullanıcı Arayüzü): Kalan canları sol alt köşeye çiz
+        //// 7.UI (Kullanıcı Arayüzü): Kalan canları sol alt köşeye çiz
         for (int c = 0; c < can; c++) {
             SDL_Rect canIkoni = {20 + (c * 60), SCREEN_HEIGHT - 55, 50, 50}; 
             SDL_RenderCopy(renderer, kurbagaDokusu, NULL, &canIkoni);
@@ -611,13 +672,17 @@ int main(int argc, char* argv[]) {
     SDL_DestroyTexture(arabaDokusu);
     SDL_DestroyTexture(kutukDokusu);
     SDL_DestroyTexture(yaziDokusu);
-    SDL_DestroyTexture(altYaziDokusu);
+    SDL_DestroyTexture(altYaziDokusu);        
+    SDL_DestroyTexture(bombaDokusu);
+
     TTF_CloseFont(font);
     Mix_FreeChunk(ziplamaSesi);
     Mix_FreeChunk(kazaSesi);
     Mix_FreeChunk(suSesi);
     Mix_FreeChunk(levelSesi);
     Mix_FreeChunk(sureBittiSesi);
+    Mix_FreeChunk(patlamaSesi);
+    
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     
