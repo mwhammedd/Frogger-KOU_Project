@@ -76,11 +76,31 @@ int main(int argc, char* argv[]) {
     }
     SDL_Texture* arabaDokusu = SDL_CreateTextureFromSurface(renderer, arabaYuzeyi);
     SDL_FreeSurface(arabaYuzeyi); // Yüzeyi temizle
-    
+
     //Başlangıç değerleri
-    int can = 3;
+    int can = 3; 
+    bool isGameOver = false;
     double frogAngle = 0.0; //Kurbağa yukarı bakıyor 0 derece
 
+
+
+    // --- YAZI (TEXT) YÜKLEME BÖLÜMÜ ---
+    TTF_Font* font = TTF_OpenFont("assets/font.ttf", 64); // 64 font boyutu
+    if (!font) {
+        cout << "Font yuklenemedi! Hata: " << TTF_GetError() << endl;
+    }
+
+    SDL_Color kirmiziRenk = {255, 0, 0, 255}; 
+    SDL_Surface* yaziYuzeyi = TTF_RenderText_Solid(font, "GAME OVER", kirmiziRenk);
+    SDL_Texture* yaziDokusu = SDL_CreateTextureFromSurface(renderer, yaziYuzeyi);
+    SDL_FreeSurface(yaziYuzeyi);
+
+    // Yazının ekrandaki boyutu ve konumu 
+    SDL_Rect yaziKutusu;
+    yaziKutusu.w = 500;
+    yaziKutusu.h = 120;
+    yaziKutusu.x = (SCREEN_WIDTH / 2) - (yaziKutusu.w / 2);
+    yaziKutusu.y = (SCREEN_HEIGHT / 2) - (yaziKutusu.h / 2);
     ///////// 3. ANA OYUN DÖNGÜSÜ
     while (running) {
         // --- INPUT (Girdileri İşle) ---
@@ -91,7 +111,7 @@ int main(int argc, char* argv[]) {
             
             // Tuş basışlarını yakala
 
-            
+
             if (event.type == SDL_KEYDOWN) {
                         switch (event.key.keysym.sym) {
             case SDLK_UP:    
@@ -117,50 +137,51 @@ int main(int argc, char* argv[]) {
             }
         } 
 
-        // --- UPDATE (Mantıksal Güncellemeler) ---
-        // Kurbağanın ekrandan dışarı çıkmasını engelle (Boundary Check)
-        //yatayda şerit dışına çıkmaması için
-        if (frog.x < 0) frog.x = 0; 
-        if (frog.x + frog.w > SCREEN_WIDTH) frog.x = SCREEN_WIDTH - frog.w;
-        // Dikeyde şeritlerin dışına çıkmasın (Grid Sınırları)
-        if (frog.y < 5) frog.y = 5; // En üst şeritten yukarı çıkamaz
-        if (frog.y > 545) frog.y = 545; // En alt güvenli bölgeden aşağı inemez
-       
-        // Araba hareketi
-       for(int i = 0; i < ARABA_SAYISI; i++) {
-        // Hareket ettir
-        arabalar[i].x += arabaHizlari[i];
+                            // --- UPDATE (Mantıksal Güncellemeler) ---
         
-        // SAĞA gidenler için kontrol
-            if (arabaHizlari[i] > 0 && arabalar[i].x > SCREEN_WIDTH) {
-                arabalar[i].x = -arabalar[i].w; 
-            }
-            // SOLA gidenler için kontrol
-            else if (arabaHizlari[i] < 0 && arabalar[i].x < -arabalar[i].w) {
-                arabalar[i].x = SCREEN_WIDTH;
-            }
-
-            // Kurbağa ile çarpışma kontrolü (Hepsini tek tek kontrol ediyoruz)
-            if (SDL_HasIntersection(&frog, &arabalar[i])) {
-                frog.x = SCREEN_WIDTH / 2 - frog.w / 2;
-                frog.y = 545; // Başlangıç pozisyonuna geri döndür
-                cout << "Güm!!!" << i + 1 << ". şeritte kaza yaptın!" << endl;
+        // Eğer oyun bitmediyse (!isGameOver) hareket ve kontrollere izin ver
+        if (!isGameOver) {
             
-            //--Çarpışma Kontrolü--//
-                can--; // Canı 1 azalt
+            // 1. Kurbağa Ekran Sınır Kontrolü (Boundary Check)
+            // Yatayda şerit dışına çıkmasın
+            if (frog.x < 0) frog.x = 0;
+            if (frog.x + frog.w > SCREEN_WIDTH) frog.x = SCREEN_WIDTH - frog.w;
+            
+            // Dikeyde şeritlerin dışına çıkmasın (Grid Sınırları)
+            if (frog.y < 5) frog.y = 5; // En üst şeritten yukarı çıkamaz
+            if (frog.y > 545) frog.y = 545; // En alt güvenli bölgeden aşağı inemez
+
+            // 2. Araba Hareketi ve Çarpışma Kontrolü
+            for(int i = 0; i < ARABA_SAYISI; i++) {
                 
-                if (can > 0) {
-                    // Canı kaldıysa başlangıç noktasına geri ışınla
-                    frog.x = (SCREEN_WIDTH / 2) - (frog.w / 2);
-                    frog.y = 545;
-                    cout << "Güm! Kalan Can: " << can << endl;
-                } 
-                else {
-                    // Can sıfırlandıysa oyunu bitir
-                    cout << "--- GAME OVER! ---" << endl;
-                    running = false; // Döngüyü kırar ve ekranı kapatır
+                // Hareket ettir
+                arabalar[i].x += arabaHizlari[i];
+                
+                // SAĞA gidenler için kontrol
+                if (arabaHizlari[i] > 0 && arabalar[i].x > SCREEN_WIDTH) {
+                    arabalar[i].x = -arabalar[i].w; 
+                }
+                // SOLA gidenler için kontrol
+                else if (arabaHizlari[i] < 0 && arabalar[i].x < -arabalar[i].w) {
+                    arabalar[i].x = SCREEN_WIDTH;
                 }
 
+                // Kurbağa ile Çarpışma Kontrolü
+                if (SDL_HasIntersection(&frog, &arabalar[i])) {
+                    can--; // Canı 1 azalt
+                    
+                    if (can > 0) {
+                        // Canı kaldıysa başlangıç noktasına geri ışınla
+                        frog.x = (SCREEN_WIDTH / 2) - (frog.w / 2);
+                        frog.y = 545;
+                        cout << "Güm! Kalan Can: " << can << endl;
+                    } 
+                    else {
+                        // Can sıfırlandıysa döngüyü kırma, sadece oyun durumunu değiştir
+                        cout << "--- GAME OVER! ---" << endl;
+                        isGameOver = true; 
+                    }
+                }
             }
         }
 
@@ -170,11 +191,11 @@ int main(int argc, char* argv[]) {
         // --- DRAW (Çizim İşlemleri) ---
         
         // 1. Ekranı Temizle
-        SDL_SetRenderDrawColor(renderer, 0, 0, 50, 255); // Lacivert arka plan
+        SDL_SetRenderDrawColor(renderer, 10, 10, 30, 255); // KOYU Lacivert arka plan
         SDL_RenderClear(renderer);
         
-        //2. Yolları (şeritleri) çiz
-        // En Üst Zafer Şeridi 0.satır (Y: 0)
+        //2. Yolları (şeritleri) ve güvenli bölgeleriçiz
+        // En Üst Zafer Şeridi (Satır 0 -> Y: 0)
         SDL_Rect ustKaldirim = {0, 0, SCREEN_WIDTH, SATIR_YUKSEKLIGI};
         SDL_SetRenderDrawColor(renderer, 0, 100, 0, 255); // Koyu Yeşil
         SDL_RenderFillRect(renderer, &ustKaldirim);
@@ -183,7 +204,7 @@ int main(int argc, char* argv[]) {
         SDL_Rect nehirAlani = {0, 60, SCREEN_WIDTH, SATIR_YUKSEKLIGI * 3};
         SDL_SetRenderDrawColor(renderer, 0, 0, 120, 255); // Mavi Nehir Yatağı
         SDL_RenderFillRect(renderer, &nehirAlani);
-        
+
         // Orijinal Orta Kaldırım (Satır 4 -> Y: 240)
         SDL_Rect ortaKaldirim = {0, 240, SCREEN_WIDTH, SATIR_YUKSEKLIGI};
         SDL_SetRenderDrawColor(renderer, 100, 0, 100, 255); // Mor renkli güvenli kaldırım
@@ -199,7 +220,7 @@ int main(int argc, char* argv[]) {
         SDL_SetRenderDrawColor(renderer, 100, 0, 100, 255); // Mor renkli başlangıç kaldırımı
         SDL_RenderFillRect(renderer, &altKaldirim);
 
-       
+        
         // 3. Kurbağayı Çiz (Eski SDL_RenderFillRect yerine)(Eski kod::SDL_RenderCopy ile SDL_RenderCopyEx değiştirdik açı için)
         // NULL: Görselin tamamı
         // &frog: Çizileceği hedef kutu
@@ -211,23 +232,28 @@ int main(int argc, char* argv[]) {
         // 4. Arabaları Çiz (Eski SDL_RenderFillRect yerine)
             for(int i = 0; i < ARABA_SAYISI; i++) {
         if (arabaHizlari[i] < 0) {
-            // Sola giden arabayı yatayda ters çevir.
+            // Sola giden arabayı yatayda ters çevirerek çiz (Görsel sola baksın)
             SDL_RenderCopyEx(renderer, arabaDokusu, NULL, &arabalar[i], 0, NULL, SDL_FLIP_HORIZONTAL);
         } else {
             // Sağa giden arabayı düz çiz
             SDL_RenderCopy(renderer, arabaDokusu, NULL, &arabalar[i]);
         }
     }
-                //// UI (Kullanıcı Arayüzü): Kalan canları sol alt köşeye çiz
+        //// 5.UI (Kullanıcı Arayüzü): Kalan canları sol alt köşeye çiz
         for (int c = 0; c < can; c++) {
             // İkonları küçük tutuyoruz (30x30) ve aralarına boşluk koyarak yan yana diziyoruz
             SDL_Rect canIkoni = {20 + (c * 40), SCREEN_HEIGHT - 40, 30, 30}; 
             SDL_RenderCopy(renderer, kurbagaDokusu, NULL, &canIkoni);
         }
-        // 5. Ekrana Yansıt
+ 
+        // Eğer oyun bittiyse yazıyı ekrana bas
+        if (isGameOver) {
+            SDL_RenderCopy(renderer, yaziDokusu, NULL, &yaziKutusu);
+        }
+        // 6. Ekrana Yansıt
         SDL_RenderPresent(renderer);
         
-        // İşlemciyi yormamak için çok kısa bekleme (FPS sabitleme başlangıcı)
+        // 7. İşlemciyi yormamak için çok kısa bekleme (FPS sabitleme başlangıcı)
         SDL_Delay(16); // Yaklaşık 60 FPS
     }
 
@@ -238,6 +264,8 @@ int main(int argc, char* argv[]) {
     
     SDL_DestroyTexture(kurbagaDokusu);
     SDL_DestroyTexture(arabaDokusu);
+    SDL_DestroyTexture(yaziDokusu);
+    TTF_CloseFont(font);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     
