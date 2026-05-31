@@ -46,8 +46,8 @@ int main(int argc, char* argv[]) {
     
     // Kurbağamızı (şimdilik yeşil bir kare) oluşturuyoruz
     SDL_Rect frog;
-    frog.w = 50;
-    frog.h = 50;
+    frog.w = 55;
+    frog.h = 55;
     //Kurbağanın başlangıç pozisyonu ekranın ortası ve en alt şeritte olacak şekilde ayarlla
     frog.y = 540 + 5; 
     frog.x = (SCREEN_WIDTH / 2) - (frog.w / 2); // Yatayda ortala
@@ -450,8 +450,7 @@ int main(int argc, char* argv[]) {
 
         //// 6.UI (Kullanıcı Arayüzü): Kalan canları sol alt köşeye çiz
         for (int c = 0; c < can; c++) {
-            // İkonları küçük tutuyoruz (30x30) ve aralarına boşluk koyarak yan yana diziyoruz
-            SDL_Rect canIkoni = {20 + (c * 40), SCREEN_HEIGHT - 40, 30, 30}; 
+            SDL_Rect canIkoni = {20 + (c * 60), SCREEN_HEIGHT - 55, 50, 50}; 
             SDL_RenderCopy(renderer, kurbagaDokusu, NULL, &canIkoni);
         }
                     // --- SKOR TABELASI (Dinamik Yazı) ---
