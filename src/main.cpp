@@ -55,6 +55,19 @@ int main(int argc, char* argv[]) {
         // Arabalar başlangıçta hepsi ekranın içinde veya dışında dağınık olmalı
     arabalar[i].x = (i % 2 == 0) ? -150 : SCREEN_WIDTH + 150;
     }
+        // Kütükler 
+    const int KUTUK_SAYISI = 3;
+    SDL_Rect kutukler[KUTUK_SAYISI];
+    int kutukHizlari[KUTUK_SAYISI] = {2, -1, 1}; 
+
+    // Kütüklerin başlangıç pozisyonları (Ekranın üst kısmındaki mavi nehir şeritleri)
+    for(int i = 0; i < KUTUK_SAYISI; i++) {
+        kutukler[i].w = 120; // Kütükler arabalardan daha uzun
+        kutukler[i].h = 40;
+        kutukler[i].x = (i % 2 == 0) ? -150 : SCREEN_WIDTH + 150;
+        // Nehir şeritleri (Üstten ilk 3 satır: y = 60, 120, 180)
+        kutukler[i].y = 60 + (i * SATIR_YUKSEKLIGI) + 10; 
+    }
 
     bool running = true;
     SDL_Event event;
@@ -77,6 +90,13 @@ int main(int argc, char* argv[]) {
     SDL_Texture* arabaDokusu = SDL_CreateTextureFromSurface(renderer, arabaYuzeyi);
     SDL_FreeSurface(arabaYuzeyi); // Yüzeyi temizle
 
+    // 3. Kütük Görseli   
+    SDL_Surface* kutukYuzeyi = IMG_Load("assets/kutuk.png");
+    if (!kutukYuzeyi) {
+        cout << "Kutuk resmi yuklenemedi! Hata: " << IMG_GetError() << endl;
+    }
+    SDL_Texture* kutukDokusu = SDL_CreateTextureFromSurface(renderer, kutukYuzeyi);
+    SDL_FreeSurface(kutukYuzeyi);
     //Başlangıç değerleri
     int can = 3; 
     bool isGameOver = false;
@@ -184,7 +204,21 @@ int main(int argc, char* argv[]) {
                 else if (arabaHizlari[i] < 0 && arabalar[i].x < -arabalar[i].w) {
                     arabalar[i].x = SCREEN_WIDTH;
                 }
-
+                // 3. Kütük Hareketi
+                            for(int i = 0; i < KUTUK_SAYISI; i++) {
+                                
+                                // Kütüğü hızı kadar kaydır (İşte uyarı veren değişkeni burada kullanıyoruz!)
+                                kutukler[i].x += kutukHizlari[i];
+                                
+                                // SAĞA giden kütükler ekranı geçerse sola ışınla
+                                if (kutukHizlari[i] > 0 && kutukler[i].x > SCREEN_WIDTH) {
+                                    kutukler[i].x = -kutukler[i].w; 
+                                }
+                                // SOLA giden kütükler ekranı geçerse sağa ışınla
+                                else if (kutukHizlari[i] < 0 && kutukler[i].x < -kutukler[i].w) {
+                                    kutukler[i].x = SCREEN_WIDTH;
+                                }
+                            }
                 // Kurbağa ile Çarpışma Kontrolü
                 if (SDL_HasIntersection(&frog, &arabalar[i])) {
                     can--; // Canı 1 azalt
@@ -258,22 +292,26 @@ int main(int argc, char* argv[]) {
             SDL_RenderCopy(renderer, arabaDokusu, NULL, &arabalar[i]);
         }
     }
-        //// 5.UI (Kullanıcı Arayüzü): Kalan canları sol alt köşeye çiz
+        // 5. Kütükleri Çiz
+            for(int i = 0; i < KUTUK_SAYISI; i++) {
+            SDL_RenderCopy(renderer, kutukDokusu, NULL, &kutukler[i]);
+        }
+        //// 6.UI (Kullanıcı Arayüzü): Kalan canları sol alt köşeye çiz
         for (int c = 0; c < can; c++) {
             // İkonları küçük tutuyoruz (30x30) ve aralarına boşluk koyarak yan yana diziyoruz
             SDL_Rect canIkoni = {20 + (c * 40), SCREEN_HEIGHT - 40, 30, 30}; 
             SDL_RenderCopy(renderer, kurbagaDokusu, NULL, &canIkoni);
         }
  
-        // Eğer oyun bittiyse yazıyı ekrana bas
+        ///7. Eğer oyun bittiyse yazıyı ekrana bas
         if (isGameOver) {
             SDL_RenderCopy(renderer, yaziDokusu, NULL, &yaziKutusu); // GAME OVER yazısı
             SDL_RenderCopy(renderer, altYaziDokusu, NULL, &altYaziKutusu); // Alt yazı
         }
-        // 6. Ekrana Yansıt
+        // 8. Ekrana Yansıt
         SDL_RenderPresent(renderer);
         
-        // 7. İşlemciyi yormamak için çok kısa bekleme (FPS sabitleme başlangıcı)
+        // 9. İşlemciyi yormamak için çok kısa bekleme (FPS sabitleme başlangıcı)
         SDL_Delay(16); // Yaklaşık 60 FPS
     }
 
@@ -284,6 +322,7 @@ int main(int argc, char* argv[]) {
     
     SDL_DestroyTexture(kurbagaDokusu);
     SDL_DestroyTexture(arabaDokusu);
+    SDL_DestroyTexture(kutukDokusu);
     SDL_DestroyTexture(yaziDokusu);
     SDL_DestroyTexture(altYaziDokusu);
     TTF_CloseFont(font);
