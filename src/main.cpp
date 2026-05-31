@@ -79,6 +79,7 @@ int main(int argc, char* argv[]) {
     
     //Başlangıç değerleri
     int can = 3;
+    double frogAngle = 0.0; //Kurbağa yukarı bakıyor 0 derece
 
     ///////// 3. ANA OYUN DÖNGÜSÜ
     while (running) {
@@ -92,13 +93,27 @@ int main(int argc, char* argv[]) {
 
             
             if (event.type == SDL_KEYDOWN) {
-                switch (event.key.keysym.sym) {
-                    case SDLK_UP:    frog.y -= SATIR_YUKSEKLIGI; break;
-                    case SDLK_DOWN:  frog.y += SATIR_YUKSEKLIGI; break;
-                    case SDLK_LEFT:  frog.x -= 60; break;
-                    case SDLK_RIGHT: frog.x += 60; break;
-                    case SDLK_ESCAPE: running = false; break; // ESC ile çıkış
-                }
+                        switch (event.key.keysym.sym) {
+            case SDLK_UP:    
+                frog.y -= SATIR_YUKSEKLIGI; 
+                frogAngle = 0.0;   //Yukarı 0 derece
+                break;
+            case SDLK_DOWN:  
+                frog.y += SATIR_YUKSEKLIGI; 
+                frogAngle = 180.0; //Aşağı 180 derece
+                break;
+            case SDLK_LEFT:  
+                frog.x -= 60; 
+                frogAngle = 270.0; //Sola  -90 derece
+                break;
+            case SDLK_RIGHT: 
+                frog.x += 60; 
+                frogAngle = 90.0;  // Sağa 90 derece
+                break;
+            case SDLK_ESCAPE: 
+                running = false; 
+                break; 
+        }
             }
         } 
 
@@ -185,9 +200,13 @@ int main(int argc, char* argv[]) {
         SDL_RenderFillRect(renderer, &altKaldirim);
 
        
-    // 3. Kurbağayı Çiz (Eski SDL_RenderFillRect yerine)
-        // NULL görselin tamamını çizer 
-        SDL_RenderCopy(renderer, kurbagaDokusu, NULL, &frog);
+        // 3. Kurbağayı Çiz (Eski SDL_RenderFillRect yerine)(Eski kod::SDL_RenderCopy ile SDL_RenderCopyEx değiştirdik açı için)
+        // NULL: Görselin tamamı
+        // &frog: Çizileceği hedef kutu
+        // frogAngle: Dönme açısı
+        // NULL: Dönme merkezi (NULL ise tam ortasından döner)
+        // SDL_FLIP_NONE: Ekstra aynalama yapma
+        SDL_RenderCopyEx(renderer, kurbagaDokusu, NULL, &frog, frogAngle, NULL, SDL_FLIP_NONE);
 
         // 4. Arabaları Çiz (Eski SDL_RenderFillRect yerine)
             for(int i = 0; i < ARABA_SAYISI; i++) {
