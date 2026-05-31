@@ -129,8 +129,11 @@ int main(int argc, char* argv[]) {
     int can = 3; 
     int level = 1; // 1. seviyeden başla
     int skor = 0; 
+    int maxSure = 30; 
+    int kalanSure = maxSure; // YENİ: kalanSure'yi artık en tepede tanımlıyoruz hata vermesin.
+    Uint32 baslangicZamani = SDL_GetTicks(); // Oyun başladığı zaman sıfırdan başlayan sayaç.
     bool isGameOver = false;
-    double frogAngle = 0.0; //Kurbağa yukarı bakıyor 0 derece
+    double frogAngle = 0.0; //Kurbağa yukarı bakıyor 0 derece (başlangıç)
 
 
 
@@ -222,6 +225,8 @@ int main(int argc, char* argv[]) {
                         frogAngle = 0.0;
                         level = 1; // Seviye sıfırla.
                         skor = 0;  // Skor sıfırla.
+                        baslangicZamani = SDL_GetTicks(); // Sayacı sıfırla.
+                        maxSure = 30; // Süreyi yeniden 30 saniye yap.
                     }
                 }
             }
@@ -237,6 +242,26 @@ int main(int argc, char* argv[]) {
             if (frog.x + frog.w > SCREEN_WIDTH) frog.x = SCREEN_WIDTH - frog.w;
             if (frog.y < 5) frog.y = 5; 
             if (frog.y > 545) frog.y = 545; 
+        
+            // --- SÜRE MANTIĞI ---
+                    int gecenSaniye = (SDL_GetTicks() - baslangicZamani) / 1000;
+                    kalanSure = maxSure - gecenSaniye;
+
+                    if (kalanSure <= 0) {
+                        can--; // Süre biterse 1 can gider
+                        
+                        if (can > 0) {
+                            // Canı varsa başlangıca at ve süreyi sıfırla
+                            frog.x = (SCREEN_WIDTH / 2) - (frog.w / 2);
+                            frog.y = 545;
+                            baslangicZamani = SDL_GetTicks(); // Süreyi yeniden başlat!
+                            cout << "Zaman Tukendi! Kalan Can: " << can << endl;
+                        } else {
+                            cout << "--- GAME OVER! ZAMAN TUKENDI ---" << endl;
+                            isGameOver = true;
+                        }
+                    }
+
 
             // ==========================================
             // 2. ARABA HAREKETİ VE ÇARPIŞMA KONTROLÜ
@@ -262,6 +287,7 @@ int main(int argc, char* argv[]) {
                     if (can > 0) {
                         frog.x = (SCREEN_WIDTH / 2) - (frog.w / 2);
                         frog.y = 545;
+                        baslangicZamani = SDL_GetTicks(); // Sayacı sıfırla
                         cout << "Güm! Kalan Can: " << can << endl;
                     } 
                     else {
@@ -340,6 +366,8 @@ int main(int argc, char* argv[]) {
                 level++;
                 skor += 100; // Her karşıya geçişte 100 puan ekle
                 Mix_PlayChannel(-1, levelSesi, 0); // level atlama efekti
+                baslangicZamani = SDL_GetTicks(); // Yeni level için sayacı sıfırla
+                maxSure = 30; // Her level için süreyi yeniden 30 saniye yap
                 cout << "*** TEBRIKLER! LEVEL " << level << " ***" << endl;
                 
                 // Kurbağayı başlangıca ışınla
@@ -453,7 +481,24 @@ int main(int argc, char* argv[]) {
                         
                         // 3. önemlii: RAM şişmesin diye hemen sil. (Bu bilgi sürekli ekranda kalacak ama RAM'de yer kaplamasın).
                         SDL_FreeSurface(escYuzeyi);
-                        SDL_DestroyTexture(escDokusu);                    
+                        SDL_DestroyTexture(escDokusu); 
+                            
+            // --- SÜRE TABELASI (Dinamik Yazı) ---
+            string sureMetni = "SURE: " + to_string(kalanSure);
+            
+            // Zaman azalınca yazıyı kırmızı yapma (Şık bir detay)
+            SDL_Color sureRengi = {255, 255, 255, 255}; // Normalde Beyaz
+            if (kalanSure <= 5) sureRengi = {255, 0, 0, 255}; // Son 5 saniye Kırmızı!
+
+            SDL_Surface* sureYuzeyi = TTF_RenderText_Solid(font, sureMetni.c_str(), sureRengi);
+            SDL_Texture* sureDokusu = SDL_CreateTextureFromSurface(renderer, sureYuzeyi);
+            
+            // Ekranın tam üst ortasına yerleştir
+            SDL_Rect sureKutusu = {(SCREEN_WIDTH / 2) - 60, 10, 120, 40}; 
+            SDL_RenderCopy(renderer, sureDokusu, NULL, &sureKutusu);
+            
+            SDL_FreeSurface(sureYuzeyi);
+            SDL_DestroyTexture(sureDokusu);                   
  
         ///7. Eğer oyun bittiyse yazıyı ekrana bas
         if (isGameOver) {
