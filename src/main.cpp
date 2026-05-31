@@ -61,29 +61,32 @@ int main(int argc, char* argv[]) {
     frog.y = 540 + 5; 
     frog.x = (SCREEN_WIDTH / 2) - (frog.w / 2); // Yatayda ortala
 
-// --- ARABALAR İÇİN MATEMATİKSEL LEVEL TASARIMI ---
+    // --- ARABALAR İÇİN MATEMATİKSEL LEVEL TASARIMI ---
     const int ARABA_SAYISI = 10; 
     SDL_Rect arabalar[ARABA_SAYISI];
     int arabaHizlari[ARABA_SAYISI];
+    SDL_Color arabaRenkleri[ARABA_SAYISI]; // YENİ: Renkleri tutacağımız dizi
 
     // 1. Şerit (y=480) - 2 araba (Ekranı 2'ye böldük)
-    arabalar[0] = {50, 480, 100, 40};  arabaHizlari[0] = 3;
-    arabalar[1] = {(SCREEN_WIDTH / 2) + 50, 480, 100, 40}; arabaHizlari[1] = 3;
+    arabalar[0] = {50, 480, 100, 40};  arabaHizlari[0] = 3; arabaRenkleri[0] = {255, 50, 50, 255};
+    arabalar[1] = {(SCREEN_WIDTH / 2) + 50, 480, 100, 40}; arabaHizlari[1] = 3; arabaRenkleri[1] = {255, 255, 0, 255}; 
 
     // 2. Şerit (y=420) - 3 araba (Ekranı 3'e böldük)
-    arabalar[2] = {50, 420, 100, 40}; arabaHizlari[2] = -2;
-    arabalar[3] = {(SCREEN_WIDTH / 3) + 50, 420, 100, 40}; arabaHizlari[3] = -2;
-    arabalar[4] = {2 * (SCREEN_WIDTH / 3) + 50, 420, 100, 40}; arabaHizlari[4] = -2;
+    arabalar[2] = {50, 420, 100, 40}; arabaHizlari[2] = -2; arabaRenkleri[2] = {50, 255, 50, 255};
+    arabalar[3] = {(SCREEN_WIDTH / 3) + 50, 420, 100, 40}; arabaHizlari[3] = -2; arabaRenkleri[3] = {255, 255, 0, 255};
+    arabalar[4] = {2 * (SCREEN_WIDTH / 3) + 50, 420, 100, 40}; arabaHizlari[4] = -2; arabaRenkleri[4] = {255, 50, 50, 255};
 
     // 3. Şerit (y=360) - 2 araba
-    arabalar[5] = {150, 360, 100, 40}; arabaHizlari[5] = 4;
-    arabalar[6] = {(SCREEN_WIDTH / 2) + 150, 360, 100, 40}; arabaHizlari[6] = 4;
+    arabalar[5] = {150, 360, 100, 40}; arabaHizlari[5] = 4; arabaRenkleri[5] = {50, 255, 50, 255};
+    arabalar[6] = {(SCREEN_WIDTH / 2) + 150, 360, 100, 40}; arabaHizlari[6] = 4; arabaRenkleri[6] = {255, 50, 50, 255};
 
     // 4. Şerit (y=300) - 3 araba
-    arabalar[7] = {0, 300, 100, 40};   arabaHizlari[7] = -3;
-    arabalar[8] = {(SCREEN_WIDTH / 3), 300, 100, 40};  arabaHizlari[8] = -3;
-    arabalar[9] = {2 * (SCREEN_WIDTH / 3), 300, 100, 40};  arabaHizlari[9] = -3;
+    arabalar[7] = {0, 300, 100, 40};   arabaHizlari[7] = -3; arabaRenkleri[7] = {50, 255, 50, 255};
+    arabalar[8] = {(SCREEN_WIDTH / 3), 300, 100, 40};  arabaHizlari[8] = -3; arabaRenkleri[8] = {50, 50, 255, 255};
+    arabalar[9] = {2 * (SCREEN_WIDTH / 3), 300, 100, 40};  arabaHizlari[9] = -3; arabaRenkleri[9] = {255, 255, 0, 255};
 
+
+    
 // --- KÜTÜKLER İÇİN MATEMATİKSEL LEVEL TASARIMI ---
     const int KUTUK_SAYISI = 9; 
     SDL_Rect kutukler[KUTUK_SAYISI];
@@ -469,6 +472,7 @@ int main(int argc, char* argv[]) {
 
         // 3. Arabaları Çiz (Eski SDL_RenderFillRect yerine)
             for(int i = 0; i < ARABA_SAYISI; i++) {
+        SDL_SetTextureColorMod(arabaDokusu, arabaRenkleri[i].r, arabaRenkleri[i].g, arabaRenkleri[i].b);//ARABA renklerini dokulara uygulama
         if (arabaHizlari[i] < 0) {
             // Sola giden arabayı yatayda ters çevirerek çiz (Görsel sola baksın)
             SDL_RenderCopyEx(renderer, arabaDokusu, NULL, &arabalar[i], 0, NULL, SDL_FLIP_HORIZONTAL);
@@ -476,6 +480,7 @@ int main(int argc, char* argv[]) {
             // Sağa giden arabayı düz çiz
             SDL_RenderCopy(renderer, arabaDokusu, NULL, &arabalar[i]);
         }
+        SDL_SetTextureColorMod(arabaDokusu, 255, 255, 255);// Renk modunu sıfırla, diğer arabalar etkilenmesin
     }
         // 4. Kütükleri Çiz
             for(int i = 0; i < KUTUK_SAYISI; i++) {
