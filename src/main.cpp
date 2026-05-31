@@ -4,6 +4,7 @@
 #include <SDL2/SDL_mixer.h> 
 #include <iostream>
 #include <string>
+#include <fstream>
 
 using namespace std;
 
@@ -39,6 +40,14 @@ int main(int argc, char* argv[]) {
     
     // ÖNEMLİ: Çözünürlüğü tam ekrana göre bozmadan otomatik ölçekle...
     SDL_RenderSetLogicalSize(renderer, SCREEN_WIDTH, SCREEN_HEIGHT);
+
+    int yuksekSkor = 0;   //en yüksek skoru tutacak değişken
+        ifstream oku("rekor.txt");
+        if (oku.is_open()) {
+            oku >> yuksekSkor;
+            oku.close();
+        }
+
 
     ///////// 2. OYUN NESNELERİNİ TANIMLA
     
@@ -261,6 +270,8 @@ int main(int argc, char* argv[]) {
                         } else {
                             cout << "--- GAME OVER! ZAMAN TUKENDI ---" << endl;
                             isGameOver = true;
+
+                                
                         }
                     }
 
@@ -388,6 +399,16 @@ int main(int argc, char* argv[]) {
                     if (kutukHizlari[i] > 0) kutukHizlari[i] += 1;
                     else kutukHizlari[i] -= 1;
                 }
+                
+                if (skor > yuksekSkor) {
+                    yuksekSkor = skor;
+                    ofstream yaz("rekor.txt");
+                    if (yaz.is_open()) {
+                        yaz << yuksekSkor;
+                        yaz.close();
+                    }
+                }
+
             } // <--- KAZANMA BLOĞU BURADA BİTER!
 
         } // <--- (!isGameOver) BLOĞU BURADA BİTER
@@ -454,21 +475,31 @@ int main(int argc, char* argv[]) {
             SDL_RenderCopy(renderer, kurbagaDokusu, NULL, &canIkoni);
         }
                     // --- SKOR TABELASI (Dinamik Yazı) ---
-                    // 1. Skoru string (metin) formatına çevir
+                                //sağ alta taşındı.
                     string skorMetni = "SKOR: " + to_string(skor);
-                    
-                    // 2. Metni yüzeye ve dokuya çevir (Beyaz renk)
                     SDL_Surface* skorYuzeyi = TTF_RenderText_Solid(font, skorMetni.c_str(), {255, 255, 255, 255});
                     SDL_Texture* skorDokusu = SDL_CreateTextureFromSurface(renderer, skorYuzeyi);
                     
-                    // 3. Sağ üst köşeye yerleştir
-                    SDL_Rect skorKutusu = {SCREEN_WIDTH - 200, 10, 180, 40}; // X, Y, Genişlik, Yükseklik
+                    // Sağ alt köşe, Rekorun hemen üstü veya yanı
+                    // X: Ekran genişliğinden kutu genişliğini çıkarıyoruz, Y: Alt şerit hizası
+                    SDL_Rect skorKutusu = {SCREEN_WIDTH - 150, SCREEN_HEIGHT - 85, 130, 35}; 
                     SDL_RenderCopy(renderer, skorDokusu, NULL, &skorKutusu);
                     
-                    // 4. önemlii: RAM şişmesin diye oluşturulan dokuyu HEMEN SİL.
-                    SDL_FreeSurface(skorYuzeyi);
+                    SDL_FreeSurface(skorYuzeyi);//ram şişmemesi için yüzeyi hemen serbest bırak.
                     SDL_DestroyTexture(skorDokusu);
 
+                    // --- REKOR TABELASI (En Sağ Alt) ---
+                            string rekorMetni = "REKOR: " + to_string(yuksekSkor);
+                            SDL_Surface* rekorYuzeyi = TTF_RenderText_Solid(font, rekorMetni.c_str(), {255, 215, 0, 255}); // Altın Sarısı
+                            SDL_Texture* rekorDokusu = SDL_CreateTextureFromSurface(renderer, rekorYuzeyi);
+                            
+                            // Skora paralel veya tam altına (Y koordinatını can ikonlarıyla aynı hizaya aldık)
+                            SDL_Rect rekorKutusu = {SCREEN_WIDTH - 150, SCREEN_HEIGHT - 45, 130, 35}; 
+                            SDL_RenderCopy(renderer, rekorDokusu, NULL, &rekorKutusu);
+                            
+                            SDL_FreeSurface(rekorYuzeyi);
+                            SDL_DestroyTexture(rekorDokusu);
+                    
                 // --- ESC ÇIKIŞ BİLGİSİ (Arayüz) ---
                         string escMetni = "ESC - Cikis";
                         
