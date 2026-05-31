@@ -140,8 +140,11 @@ int main(int argc, char* argv[]) {
     int skor = 0; 
     int maxSure = 30; 
     int kalanSure = maxSure; // YENİ: kalanSure'yi artık en tepede tanımlıyoruz hata vermesin.
-    Uint32 baslangicZamani = SDL_GetTicks(); // Oyun başladığı zaman sıfırdan başlayan sayaç.
+    // --- ZAMAN DEĞİŞKENLERİ (Burada olmalı!) ---
+    Uint32 baslangicZamani = SDL_GetTicks(); 
+    Uint32 pauseBaslangicZamani = 0;
     bool isGameOver = false;
+    bool isPaused = false; // Oyun başta duraklatılmamış olsun.
     double frogAngle = 0.0; //Kurbağa yukarı bakıyor 0 derece (başlangıç)
 
 
@@ -218,6 +221,19 @@ int main(int argc, char* argv[]) {
                         case SDLK_LEFT:  frog.x -= 60; frogAngle = 270.0; Mix_PlayChannel(-1, ziplamaSesi, 0); break; //Sola 270 derece
                         case SDLK_RIGHT: frog.x += 60; frogAngle = 90.0; Mix_PlayChannel(-1, ziplamaSesi, 0); break; //Sağa 90 derece
                         case SDLK_ESCAPE: running = false; break; 
+                        case SDLK_p: //DURAKLATMA TUŞU EKLENDİ (P harfi)
+                        if (!isGameOver) { // Oyun bitmişse duraklatmanın anlamı yok
+                            isPaused = !isPaused; // true ise false, false ise true yap (Toggle)
+                            if (isPaused) {
+                                cout << "Oyun Duraklatildi." << endl;
+                                pauseBaslangicZamani = SDL_GetTicks(); // Duraklama başladığı zamanı kaydet
+                            } else {
+                                Uint32 pauseSuresi = SDL_GetTicks() - pauseBaslangicZamani;// Duraklama süresini hesapla
+                                baslangicZamani += pauseSuresi; // Oyun devam ettiğinde süreyi kaydır
+                                cout << "Oyun Devam Ediyor." << endl;
+                            }
+                        }
+                        break;
                     }
                 } 
                 // 2. DURUM: OYUN BİTTİYSE (GAME OVER EKRANI)
@@ -252,7 +268,12 @@ int main(int argc, char* argv[]) {
             if (frog.x + frog.w > SCREEN_WIDTH) frog.x = SCREEN_WIDTH - frog.w;
             if (frog.y < 5) frog.y = 5; 
             if (frog.y > 545) frog.y = 545; 
-        
+            
+            if (!isGameOver && !isPaused) { // Sadece oyun bitmemişse VE duraklatılmamışsa hareket et
+                            
+             // --- SÜRE HESAPLAMASI ---
+            // Buradaki süre mantığını da bu bloğun içine al ki durunca zaman da dursun!
+
             // --- SÜRE MANTIĞI ---
                     int gecenSaniye = (SDL_GetTicks() - baslangicZamani) / 1000;
                     kalanSure = maxSure - gecenSaniye;
@@ -275,7 +296,7 @@ int main(int argc, char* argv[]) {
                         }
                     }
 
-
+                        
             // ==========================================
             // 2. ARABA HAREKETİ VE ÇARPIŞMA KONTROLÜ
             // ==========================================
@@ -412,7 +433,7 @@ int main(int argc, char* argv[]) {
             } // <--- KAZANMA BLOĞU BURADA BİTER!
 
         } // <--- (!isGameOver) BLOĞU BURADA BİTER
-        
+    } 
         
                     // --- DRAW (Çizim İşlemleri) ---
         
@@ -515,7 +536,7 @@ int main(int argc, char* argv[]) {
                         SDL_FreeSurface(escYuzeyi);
                         SDL_DestroyTexture(escDokusu); 
                             
-                // --- LEVEL TABELASI (Üst Orta) ---
+                // --- LEVEL TABELASI (sağ üste taşı..) ---
             string levelMetni = "LEVEL: " + to_string(level);
             
             // Level yazısını tatlı bir sarı tonunda yapabiliriz (255, 255, 0)
@@ -523,7 +544,7 @@ int main(int argc, char* argv[]) {
             SDL_Texture* levelDokusu = SDL_CreateTextureFromSurface(renderer, levelYuzeyi);
             
             // Eskiden sürenin olduğu tepe noktasına yerleştiriyoruz
-            SDL_Rect levelKutusu = {(SCREEN_WIDTH / 2) - 65, 10, 130, 40}; 
+            SDL_Rect levelKutusu = {SCREEN_WIDTH - 150, 15, 130, 40}; 
             SDL_RenderCopy(renderer, levelDokusu, NULL, &levelKutusu);
             
             SDL_FreeSurface(levelYuzeyi);
@@ -551,6 +572,24 @@ int main(int argc, char* argv[]) {
             SDL_RenderCopy(renderer, yaziDokusu, NULL, &yaziKutusu); // GAME OVER yazısı
             SDL_RenderCopy(renderer, altYaziDokusu, NULL, &altYaziKutusu); // Alt yazı
         }
+        
+        if (isPaused) {
+        SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 150); // Siyah ama yarı saydam
+        SDL_Rect karartmaKutusu = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
+        SDL_RenderFillRect(renderer, &karartmaKutusu);
+
+        // "PAUSED" Yazısı
+        string pauseMetni = "DURAKLATILDI - DEVAM ETMEK ICIN 'P'";
+        SDL_Surface* pauseYuzeyi = TTF_RenderText_Solid(font, pauseMetni.c_str(), {255, 255, 255, 255});
+        SDL_Texture* pauseDokusu = SDL_CreateTextureFromSurface(renderer, pauseYuzeyi);
+        
+        SDL_Rect pauseRect = {(SCREEN_WIDTH / 2) - 400, (SCREEN_HEIGHT / 2) - 25, 800, 50}; // Geniş bir kutu, ortalanmış
+        SDL_RenderCopy(renderer, pauseDokusu, NULL, &pauseRect);
+        
+        SDL_FreeSurface(pauseYuzeyi);
+        SDL_DestroyTexture(pauseDokusu);
+    }
         // 8. Ekrana Yansıt
         SDL_RenderPresent(renderer);
         
