@@ -104,8 +104,10 @@ int main(int argc, char* argv[]) {
     }
     SDL_Texture* kutukDokusu = SDL_CreateTextureFromSurface(renderer, kutukYuzeyi);
     SDL_FreeSurface(kutukYuzeyi);
+    
     //Başlangıç değerleri
     int can = 3; 
+    int level = 1; // 1. seviyeden başla
     bool isGameOver = false;
     double frogAngle = 0.0; //Kurbağa yukarı bakıyor 0 derece
 
@@ -178,6 +180,7 @@ int main(int argc, char* argv[]) {
                         frog.x = (SCREEN_WIDTH / 2) - (frog.w / 2);
                         frog.y = 545;
                         frogAngle = 0.0;
+                        level = 1; // Seviye sıfırlanır.
                     }
                 }
             }
@@ -189,17 +192,15 @@ int main(int argc, char* argv[]) {
         if (!isGameOver) {
             
             // 1. Kurbağa Ekran Sınır Kontrolü (Boundary Check)
-            // Yatayda şerit dışına çıkmasın
             if (frog.x < 0) frog.x = 0;
             if (frog.x + frog.w > SCREEN_WIDTH) frog.x = SCREEN_WIDTH - frog.w;
-            
-            // Dikeyde şeritlerin dışına çıkmasın (Grid Sınırları)
-            if (frog.y < 5) frog.y = 5; // En üst şeritten yukarı çıkamaz
-            if (frog.y > 545) frog.y = 545; // En alt güvenli bölgeden aşağı inemez
+            if (frog.y < 5) frog.y = 5; 
+            if (frog.y > 545) frog.y = 545; 
 
-            // 2. Araba Hareketi ve Çarpışma Kontrolü
+            // ==========================================
+            // 2. ARABA HAREKETİ VE ÇARPIŞMA KONTROLÜ
+            // ==========================================
             for(int i = 0; i < ARABA_SAYISI; i++) {
-                
                 // Hareket ettir
                 arabalar[i].x += arabaHizlari[i];
                 
@@ -211,91 +212,113 @@ int main(int argc, char* argv[]) {
                 else if (arabaHizlari[i] < 0 && arabalar[i].x < -arabalar[i].w) {
                     arabalar[i].x = SCREEN_WIDTH;
                 }
-                // 3. Kütük Hareketi
-                            for(int i = 0; i < KUTUK_SAYISI; i++) {
-                                
-                                // Kütüğü hızı kadar kaydır (İşte uyarı veren değişkeni burada kullanıyoruz!)
-                                kutukler[i].x += kutukHizlari[i];
-                                
-                                // SAĞA giden kütükler ekranı geçerse sola ışınla
-                                if (kutukHizlari[i] > 0 && kutukler[i].x > SCREEN_WIDTH) {
-                                    kutukler[i].x = -kutukler[i].w; 
-                                }
-                                // SOLA giden kütükler ekranı geçerse sağa ışınla
-                                else if (kutukHizlari[i] < 0 && kutukler[i].x < -kutukler[i].w) {
-                                    kutukler[i].x = SCREEN_WIDTH;
-                                }
-                            }
-                // 4. Nehir Mantığı (Sürüklenme ve Boğulma)
-                // Kurbağa ekranın üst kısmındaki nehir alanında mı? (y ekseni 240'tan küçükse)
-                if (frog.y < 240 && frog.y > 50) {
-                    bool kutugunUstunde = false;
-                    int suruklenmeHizi = 0;
 
-                    // Kurbağa herhangi bir kütüğe değiyor mu kontrol et
-                    for(int i = 0; i < KUTUK_SAYISI; i++) {
-                        
-                        // Önce dikeyde (aynı satırda) kütükle kesişiyor mu ona bakıyoruz
-                        if (SDL_HasIntersection(&frog, &kutukler[i])) {
-                            
-                            // YENİ: Hassas Sınır Kontrolü (Görsel Taşmayı Engeller)
-                            int tolerans = 15; // 15 piksellik dışarı taşma payı 
-                            
-                            // Kurbağanın solu, kütüğün solundan içeride mi?
-                            bool soldanIceride = (frog.x + tolerans) >= kutukler[i].x;
-                            // Kurbağanın sağı, kütüğün sağından içeride mi?
-                            bool sagdanIceride = (frog.x + frog.w - tolerans) <= (kutukler[i].x + kutukler[i].w);
-                            
-                            // Kurbağa kütükten çok fazla taşmamışsa kabul et
-                            if (soldanIceride && sagdanIceride) {
-                                kutugunUstunde = true;
-                                suruklenmeHizi = kutukHizlari[i];
-                                break; // Bir kütüğe değmesi yeterli, döngüyü kır
-                            }
-                        }
-                    }
-
-                    if (kutugunUstunde) {
-                        // Kütüğün üstündeyse onunla aynı hızda sürükle
-                        frog.x += suruklenmeHizi;
-                    } 
-                    else {
-                        // Nehirde ama kütüğün tam üstünde değilse (taştıysa): BOĞULDU!
-                        can--;
-                        if (can > 0) {
-                            frog.x = (SCREEN_WIDTH / 2) - (frog.w / 2);
-                            frog.y = 545;
-                            cout << "Cumburlop! Suya dustun. Kalan Can: " << can << endl;
-                        } else {
-                            cout << "--- GAME OVER! ---" << endl;
-                            isGameOver = true;
-                        }
-                    }
-                }
-                
                 // Kurbağa ile Çarpışma Kontrolü
                 if (SDL_HasIntersection(&frog, &arabalar[i])) {
                     can--; // Canı 1 azalt
                     
                     if (can > 0) {
-                        // Canı kaldıysa başlangıç noktasına geri ışınla
                         frog.x = (SCREEN_WIDTH / 2) - (frog.w / 2);
                         frog.y = 545;
                         cout << "Güm! Kalan Can: " << can << endl;
                     } 
                     else {
-                        // Can sıfırlandıysa döngüyü kırma, sadece oyun durumunu değiştir
                         cout << "--- GAME OVER! ---" << endl;
                         isGameOver = true; 
                     }
                 }
-            }
-        }
-
- 
+            } // <--- ARABA DÖNGÜSÜ BURADA BİTER!
 
 
-        // --- DRAW (Çizim İşlemleri) ---
+            // ==========================================
+            // 3. KÜTÜK HAREKETİ
+            // ==========================================
+            for(int i = 0; i < KUTUK_SAYISI; i++) {
+                // Kütüğü hızı kadar kaydır 
+                kutukler[i].x += kutukHizlari[i];
+                
+                // SAĞA giden kütükler ekranı geçerse sola ışınla
+                if (kutukHizlari[i] > 0 && kutukler[i].x > SCREEN_WIDTH) {
+                    kutukler[i].x = -kutukler[i].w; 
+                }
+                // SOLA giden kütükler ekranı geçerse sağa ışınla
+                else if (kutukHizlari[i] < 0 && kutukler[i].x < -kutukler[i].w) {
+                    kutukler[i].x = SCREEN_WIDTH;
+                }
+            } // <--- KÜTÜK DÖNGÜSÜ BURADA BİTER!
+
+
+            // ==========================================
+            // 4. NEHİR MANTIĞI (Sürüklenme ve Boğulma)
+            // ==========================================
+            if (frog.y < 240 && frog.y > 50) {
+                bool kutugunUstunde = false;
+                int suruklenmeHizi = 0;
+
+                // Kurbağa herhangi bir kütüğe değiyor mu kontrol et
+                for(int i = 0; i < KUTUK_SAYISI; i++) {
+                    if (SDL_HasIntersection(&frog, &kutukler[i])) {
+                        
+                        int tolerans = 15; // 15 piksellik dışarı taşma payı 
+                        bool soldanIceride = (frog.x + tolerans) >= kutukler[i].x;
+                        bool sagdanIceride = (frog.x + frog.w - tolerans) <= (kutukler[i].x + kutukler[i].w);
+                        
+                        if (soldanIceride && sagdanIceride) {
+                            kutugunUstunde = true;
+                            suruklenmeHizi = kutukHizlari[i];
+                            break; 
+                        }
+                    }
+                }
+
+                if (kutugunUstunde) {
+                    // Kütüğün üstündeyse sürükle
+                    frog.x += suruklenmeHizi;
+                } 
+                else {
+                    // Boğulma
+                    can--;
+                    if (can > 0) {
+                        frog.x = (SCREEN_WIDTH / 2) - (frog.w / 2);
+                        frog.y = 545;
+                        cout << "Cumburlop! Suya dustun. Kalan Can: " << can << endl;
+                    } else {
+                        cout << "--- GAME OVER! ---" << endl;
+                        isGameOver = true;
+                    }
+                }
+            } // <--- NEHİR BLOĞU BURADA BİTER!
+
+
+            // ==========================================
+            // 5. KAZANMA DURUMU (Level Up)
+            // ==========================================
+            if (frog.y <= 60) {
+                level++;
+                cout << "*** TEBRIKLER! LEVEL " << level << " ***" << endl;
+                
+                // Kurbağayı başlangıca ışınla
+                frog.x = (SCREEN_WIDTH / 2) - (frog.w / 2);
+                frog.y = 545;
+                frogAngle = 0.0;
+
+                // Arabaları hızlandır
+                for(int i = 0; i < ARABA_SAYISI; i++) {
+                    if (arabaHizlari[i] > 0) arabaHizlari[i] += 1;
+                    else arabaHizlari[i] -= 1;
+                }
+                
+                // Kütükleri hızlandır
+                for(int i = 0; i < KUTUK_SAYISI; i++) {
+                    if (kutukHizlari[i] > 0) kutukHizlari[i] += 1;
+                    else kutukHizlari[i] -= 1;
+                }
+            } // <--- KAZANMA BLOĞU BURADA BİTER!
+
+        } // <--- (!isGameOver) BLOĞU BURADA BİTER
+        
+        
+                    // --- DRAW (Çizim İşlemleri) ---
         
         // 1. Ekranı Temizle
         SDL_SetRenderDrawColor(renderer, 10, 10, 30, 255); // KOYU Lacivert arka plan
