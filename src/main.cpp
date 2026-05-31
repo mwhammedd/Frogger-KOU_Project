@@ -3,6 +3,7 @@
 #include <SDL2/SDL_ttf.h>   
 #include <SDL2/SDL_mixer.h> 
 #include <iostream>
+#include <string>
 
 using namespace std;
 
@@ -108,6 +109,7 @@ int main(int argc, char* argv[]) {
     //Başlangıç değerleri
     int can = 3; 
     int level = 1; // 1. seviyeden başla
+    int skor = 0; 
     bool isGameOver = false;
     double frogAngle = 0.0; //Kurbağa yukarı bakıyor 0 derece
 
@@ -199,7 +201,8 @@ int main(int argc, char* argv[]) {
                         frog.x = (SCREEN_WIDTH / 2) - (frog.w / 2);
                         frog.y = 545;
                         frogAngle = 0.0;
-                        level = 1; // Seviye sıfırlanır.
+                        level = 1; // Seviye sıfırla.
+                        skor = 0;  // Skor sıfırla.
                     }
                 }
             }
@@ -316,6 +319,7 @@ int main(int argc, char* argv[]) {
             // ==========================================
             if (frog.y <= 60) {
                 level++;
+                skor += 100; // Her karşıya geçişte 100 puan ekle
                 Mix_PlayChannel(-1, levelSesi, 0); // level atlama efekti
                 cout << "*** TEBRIKLER! LEVEL " << level << " ***" << endl;
                 
@@ -401,6 +405,21 @@ int main(int argc, char* argv[]) {
             SDL_Rect canIkoni = {20 + (c * 40), SCREEN_HEIGHT - 40, 30, 30}; 
             SDL_RenderCopy(renderer, kurbagaDokusu, NULL, &canIkoni);
         }
+                    // --- SKOR TABELASI (Dinamik Yazı) ---
+                    // 1. Skoru string (metin) formatına çevir
+                    string skorMetni = "SKOR: " + to_string(skor);
+                    
+                    // 2. Metni yüzeye ve dokuya çevir (Beyaz renk)
+                    SDL_Surface* skorYuzeyi = TTF_RenderText_Solid(font, skorMetni.c_str(), {255, 255, 255, 255});
+                    SDL_Texture* skorDokusu = SDL_CreateTextureFromSurface(renderer, skorYuzeyi);
+                    
+                    // 3. Sağ üst köşeye yerleştir
+                    SDL_Rect skorKutusu = {SCREEN_WIDTH - 200, 10, 180, 40}; // X, Y, Genişlik, Yükseklik
+                    SDL_RenderCopy(renderer, skorDokusu, NULL, &skorKutusu);
+                    
+                    // 4. HAYATİ KISIM: RAM şişmesin diye oluşturulan dokuyu HEMEN SİL!
+                    SDL_FreeSurface(skorYuzeyi);
+                    SDL_DestroyTexture(skorDokusu);
  
         ///7. Eğer oyun bittiyse yazıyı ekrana bas
         if (isGameOver) {
