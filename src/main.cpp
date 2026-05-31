@@ -485,7 +485,21 @@ int main(int argc, char* argv[]) {
                         SDL_FreeSurface(escYuzeyi);
                         SDL_DestroyTexture(escDokusu); 
                             
-            // --- SÜRE TABELASI (Dinamik Yazı) ---
+                // --- LEVEL TABELASI (Üst Orta) ---
+            string levelMetni = "LEVEL: " + to_string(level);
+            
+            // Level yazısını tatlı bir sarı tonunda yapabiliriz (255, 255, 0)
+            SDL_Surface* levelYuzeyi = TTF_RenderText_Solid(font, levelMetni.c_str(), {255, 255, 0, 255});
+            SDL_Texture* levelDokusu = SDL_CreateTextureFromSurface(renderer, levelYuzeyi);
+            
+            // Eskiden sürenin olduğu tepe noktasına yerleştiriyoruz
+            SDL_Rect levelKutusu = {(SCREEN_WIDTH / 2) - 65, 10, 130, 40}; 
+            SDL_RenderCopy(renderer, levelDokusu, NULL, &levelKutusu);
+            
+            SDL_FreeSurface(levelYuzeyi);
+            SDL_DestroyTexture(levelDokusu);
+            
+                // --- SÜRE TABELASI (Dinamik Yazı) ---
             string sureMetni = "SURE: " + to_string(kalanSure);
             
             // Zaman azalınca yazıyı kırmızı yap. Normalde beyaz, son 5 saniye kırmızı)
