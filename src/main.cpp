@@ -227,17 +227,31 @@ int main(int argc, char* argv[]) {
                                 }
                             }
                 // 4. Nehir Mantığı (Sürüklenme ve Boğulma)
-                // Kurbağa ekranın üst kısmındaki nehir alanında mı? (y ekseni 200'den küçükse)
+                // Kurbağa ekranın üst kısmındaki nehir alanında mı? (y ekseni 240'tan küçükse)
                 if (frog.y < 240 && frog.y > 50) {
                     bool kutugunUstunde = false;
                     int suruklenmeHizi = 0;
 
                     // Kurbağa herhangi bir kütüğe değiyor mu kontrol et
                     for(int i = 0; i < KUTUK_SAYISI; i++) {
+                        
+                        // Önce dikeyde (aynı satırda) kütükle kesişiyor mu ona bakıyoruz
                         if (SDL_HasIntersection(&frog, &kutukler[i])) {
-                            kutugunUstunde = true;
-                            suruklenmeHizi = kutukHizlari[i];
-                            break; // Bir kütüğe değmesi yeterli, döngüyü kır
+                            
+                            // YENİ: Hassas Sınır Kontrolü (Görsel Taşmayı Engeller)
+                            int tolerans = 15; // 15 piksellik dışarı taşma payı 
+                            
+                            // Kurbağanın solu, kütüğün solundan içeride mi?
+                            bool soldanIceride = (frog.x + tolerans) >= kutukler[i].x;
+                            // Kurbağanın sağı, kütüğün sağından içeride mi?
+                            bool sagdanIceride = (frog.x + frog.w - tolerans) <= (kutukler[i].x + kutukler[i].w);
+                            
+                            // Kurbağa kütükten çok fazla taşmamışsa kabul et
+                            if (soldanIceride && sagdanIceride) {
+                                kutugunUstunde = true;
+                                suruklenmeHizi = kutukHizlari[i];
+                                break; // Bir kütüğe değmesi yeterli, döngüyü kır
+                            }
                         }
                     }
 
@@ -246,7 +260,7 @@ int main(int argc, char* argv[]) {
                         frog.x += suruklenmeHizi;
                     } 
                     else {
-                        // Nehirde ama kütüğün üstünde değilse: BOĞULDU!
+                        // Nehirde ama kütüğün tam üstünde değilse (taştıysa): BOĞULDU!
                         can--;
                         if (can > 0) {
                             frog.x = (SCREEN_WIDTH / 2) - (frog.w / 2);
@@ -257,7 +271,8 @@ int main(int argc, char* argv[]) {
                             isGameOver = true;
                         }
                     }
-                }            
+                }
+                
                 // Kurbağa ile Çarpışma Kontrolü
                 if (SDL_HasIntersection(&frog, &arabalar[i])) {
                     can--; // Canı 1 azalt
