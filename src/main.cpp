@@ -183,6 +183,7 @@ int main(int argc, char* argv[]) {
     Mix_Chunk* kazaSesi = Mix_LoadWAV("assets/crash.wav");
     Mix_Chunk* suSesi = Mix_LoadWAV("assets/splash.wav");
     Mix_Chunk* levelSesi = Mix_LoadWAV("assets/levelup.wav");
+    Mix_Chunk* sureBittiSesi = Mix_LoadWAV("assets/timeout.wav");
 
     // Yükleme kontrolü
     if (!ziplamaSesi || !kazaSesi || !suSesi || !levelSesi) {
@@ -248,6 +249,7 @@ int main(int argc, char* argv[]) {
                     kalanSure = maxSure - gecenSaniye;
 
                     if (kalanSure <= 0) {
+                        Mix_PlayChannel(-1, sureBittiSesi, 0); // Süre bitti sesi çal.
                         can--; // Süre biterse 1 can gider
                         
                         if (can > 0) {
@@ -486,7 +488,7 @@ int main(int argc, char* argv[]) {
             // --- SÜRE TABELASI (Dinamik Yazı) ---
             string sureMetni = "SURE: " + to_string(kalanSure);
             
-            // Zaman azalınca yazıyı kırmızı yapma (Şık bir detay)
+            // Zaman azalınca yazıyı kırmızı yap. Normalde beyaz, son 5 saniye kırmızı)
             SDL_Color sureRengi = {255, 255, 255, 255}; // Normalde Beyaz
             if (kalanSure <= 5) sureRengi = {255, 0, 0, 255}; // Son 5 saniye Kırmızı!
 
@@ -527,6 +529,7 @@ int main(int argc, char* argv[]) {
     Mix_FreeChunk(kazaSesi);
     Mix_FreeChunk(suSesi);
     Mix_FreeChunk(levelSesi);
+    Mix_FreeChunk(sureBittiSesi);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     
