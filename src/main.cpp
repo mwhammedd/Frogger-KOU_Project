@@ -144,7 +144,26 @@ int main(int argc, char* argv[]) {
     altYaziKutusu.x = (SCREEN_WIDTH / 2) - (altYaziKutusu.w / 2);
     // Y koordinatını GAME OVER kutusunun hemen altına (y + h + 20 px boşluk) sabitliyoruz
     altYaziKutusu.y = yaziKutusu.y + yaziKutusu.h + 20;
+    
+    
+    
+    
+    // --- SES SİSTEMİ (SDL_MIXER) BAŞLATMA VE YÜKLEME ---
+    // Frekans: 44100 (CD Kalitesi), Format: Default, Kanal: 2 (Stereo), Chunk Size: 2048
+    if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) < 0) {
+        cout << "SDL_mixer baslatilamadi! Hata: " << Mix_GetError() << endl;
+    }
 
+    // Ses dosyalarını belleğe al (Mix_Chunk kısa efektler için kullanılır)
+    Mix_Chunk* ziplamaSesi = Mix_LoadWAV("assets/jump.wav");
+    Mix_Chunk* kazaSesi = Mix_LoadWAV("assets/crash.wav");
+    Mix_Chunk* suSesi = Mix_LoadWAV("assets/splash.wav");
+    Mix_Chunk* levelSesi = Mix_LoadWAV("assets/levelup.wav");
+
+    // Yükleme kontrolü
+    if (!ziplamaSesi || !kazaSesi || !suSesi || !levelSesi) {
+        cout << "Ses dosyalari bulunamadi! Hata: " << Mix_GetError() << endl;
+    }
 
     ///////// 3. ANA OYUN DÖNGÜSÜ
     while (running) {
@@ -160,10 +179,10 @@ int main(int argc, char* argv[]) {
                 // 1. DURUM: OYUN DEVAM EDİYORSA
                 if (!isGameOver) {
                     switch (event.key.keysym.sym) {
-                        case SDLK_UP:    frog.y -= SATIR_YUKSEKLIGI; frogAngle = 0.0; break; //Yukarı 0 derece
-                        case SDLK_DOWN:  frog.y += SATIR_YUKSEKLIGI; frogAngle = 180.0; break; //Aşağı 180 derece
-                        case SDLK_LEFT:  frog.x -= 60; frogAngle = 270.0; break; //Sola 270 derece
-                        case SDLK_RIGHT: frog.x += 60; frogAngle = 90.0; break; //Sağa 90 derece
+                        case SDLK_UP:    frog.y -= SATIR_YUKSEKLIGI; frogAngle = 0.0;Mix_PlayChannel(-1, ziplamaSesi, 0); break; //Yukarı 0 derece //ses efekti ekle.
+                        case SDLK_DOWN:  frog.y += SATIR_YUKSEKLIGI; frogAngle = 180.0;Mix_PlayChannel(-1, ziplamaSesi, 0); break; //Aşağı 180 derece
+                        case SDLK_LEFT:  frog.x -= 60; frogAngle = 270.0; Mix_PlayChannel(-1, ziplamaSesi, 0); break; //Sola 270 derece
+                        case SDLK_RIGHT: frog.x += 60; frogAngle = 90.0; Mix_PlayChannel(-1, ziplamaSesi, 0); break; //Sağa 90 derece
                         case SDLK_ESCAPE: running = false; break; 
                     }
                 } 
@@ -216,6 +235,7 @@ int main(int argc, char* argv[]) {
                 // Kurbağa ile Çarpışma Kontrolü
                 if (SDL_HasIntersection(&frog, &arabalar[i])) {
                     can--; // Canı 1 azalt
+                    Mix_PlayChannel(-1, kazaSesi, 0); // Kaza efektini çal
                     
                     if (can > 0) {
                         frog.x = (SCREEN_WIDTH / 2) - (frog.w / 2);
@@ -278,6 +298,7 @@ int main(int argc, char* argv[]) {
                 else {
                     // Boğulma
                     can--;
+                    Mix_PlayChannel(-1, suSesi, 0); // Suya düşme efekti
                     if (can > 0) {
                         frog.x = (SCREEN_WIDTH / 2) - (frog.w / 2);
                         frog.y = 545;
@@ -295,6 +316,7 @@ int main(int argc, char* argv[]) {
             // ==========================================
             if (frog.y <= 60) {
                 level++;
+                Mix_PlayChannel(-1, levelSesi, 0); // level atlama efekti
                 cout << "*** TEBRIKLER! LEVEL " << level << " ***" << endl;
                 
                 // Kurbağayı başlangıca ışınla
@@ -403,6 +425,10 @@ int main(int argc, char* argv[]) {
     SDL_DestroyTexture(yaziDokusu);
     SDL_DestroyTexture(altYaziDokusu);
     TTF_CloseFont(font);
+    Mix_FreeChunk(ziplamaSesi);
+    Mix_FreeChunk(kazaSesi);
+    Mix_FreeChunk(suSesi);
+    Mix_FreeChunk(levelSesi);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     
