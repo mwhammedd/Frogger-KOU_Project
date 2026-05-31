@@ -55,19 +55,26 @@ int main(int argc, char* argv[]) {
         // Arabalar başlangıçta hepsi ekranın içinde veya dışında dağınık olmalı
     arabalar[i].x = (i % 2 == 0) ? -150 : SCREEN_WIDTH + 150;
     }
-        // Kütükler 
-    const int KUTUK_SAYISI = 3;
-    SDL_Rect kutukler[KUTUK_SAYISI];
-    int kutukHizlari[KUTUK_SAYISI] = {2, -1, 1}; 
+    // Kütükler 
+        const int KUTUK_SAYISI = 3;
+        SDL_Rect kutukler[KUTUK_SAYISI];
+        int kutukHizlari[KUTUK_SAYISI] = {2, -1, 1}; 
+        
+        // YENİ: Her kütük için farklı genişlikler (Sırasıyla: Uzun, Kısa ve Tehlikeli, Çok Uzun)
+        int kutukGenislikleri[KUTUK_SAYISI] = {200, 100, 260}; 
 
-    // Kütüklerin başlangıç pozisyonları (Ekranın üst kısmındaki mavi nehir şeritleri)
-    for(int i = 0; i < KUTUK_SAYISI; i++) {
-        kutukler[i].w = 120; // Kütükler arabalardan daha uzun
-        kutukler[i].h = 40;
-        kutukler[i].x = (i % 2 == 0) ? -150 : SCREEN_WIDTH + 150;
-        // Nehir şeritleri (Üstten ilk 3 satır: y = 60, 120, 180)
-        kutukler[i].y = 60 + (i * SATIR_YUKSEKLIGI) + 10; 
-    }
+        // Kütüklerin başlangıç pozisyonları (Ekranın üst kısmındaki mavi nehir şeritleri)
+        for(int i = 0; i < KUTUK_SAYISI; i++) {
+            kutukler[i].w = kutukGenislikleri[i]; // Sabit 120 yerine diziden çekiyoruz
+            kutukler[i].h = 40;
+            
+            // Uzun kütükler ekrana bir anda "pop" diye düşmesin diye, 
+            // başlangıç x noktasını kendi genişliklerine göre ekran dışına itiyoruz (-kutukGenislikleri[i])
+            kutukler[i].x = (i % 2 == 0) ? -kutukGenislikleri[i] - 50 : SCREEN_WIDTH + 50;
+            
+            // Nehir şeritleri (Üstten ilk 3 satır: y = 60, 120, 180)
+            kutukler[i].y = 60 + (i * SATIR_YUKSEKLIGI) + 10; 
+        }    
 
     bool running = true;
     SDL_Event event;
