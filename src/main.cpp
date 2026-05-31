@@ -101,6 +101,22 @@ int main(int argc, char* argv[]) {
     yaziKutusu.h = 120;
     yaziKutusu.x = (SCREEN_WIDTH / 2) - (yaziKutusu.w / 2);
     yaziKutusu.y = (SCREEN_HEIGHT / 2) - (yaziKutusu.h / 2);
+
+        //Bilgilendirme Alt Yazısı
+    SDL_Color beyazRenk = {255, 255, 255, 255}; // Beyaz renk
+    SDL_Surface* altYaziYuzeyi = TTF_RenderText_Solid(font, "R - Yeniden Oyna  |  ESC - Cikis", beyazRenk);
+    SDL_Texture* altYaziDokusu = SDL_CreateTextureFromSurface(renderer, altYaziYuzeyi);
+    SDL_FreeSurface(altYaziYuzeyi);
+
+    // Alt yazının ekrandaki boyutu ve konumu
+    SDL_Rect altYaziKutusu;
+    altYaziKutusu.w = 400; // Genişliği GAME OVER'dan biraz daha dar
+    altYaziKutusu.h = 40;  // Yüksekliği (Puntosu) daha küçük
+    altYaziKutusu.x = (SCREEN_WIDTH / 2) - (altYaziKutusu.w / 2);
+    // Y koordinatını GAME OVER kutusunun hemen altına (y + h + 20 px boşluk) sabitliyoruz
+    altYaziKutusu.y = yaziKutusu.y + yaziKutusu.h + 20;
+
+
     ///////// 3. ANA OYUN DÖNGÜSÜ
     while (running) {
         // --- INPUT (Girdileri İşle) ---
@@ -109,31 +125,34 @@ int main(int argc, char* argv[]) {
                 running = false;
             }
             
-            // Tuş basışlarını yakala
-
-
+           // Tuş basışlarını yakala
             if (event.type == SDL_KEYDOWN) {
-                        switch (event.key.keysym.sym) {
-            case SDLK_UP:    
-                frog.y -= SATIR_YUKSEKLIGI; 
-                frogAngle = 0.0;   //Yukarı 0 derece
-                break;
-            case SDLK_DOWN:  
-                frog.y += SATIR_YUKSEKLIGI; 
-                frogAngle = 180.0; //Aşağı 180 derece
-                break;
-            case SDLK_LEFT:  
-                frog.x -= 60; 
-                frogAngle = 270.0; //Sola  -90 derece
-                break;
-            case SDLK_RIGHT: 
-                frog.x += 60; 
-                frogAngle = 90.0;  // Sağa 90 derece
-                break;
-            case SDLK_ESCAPE: 
-                running = false; 
-                break; 
-        }
+                
+                // 1. DURUM: OYUN DEVAM EDİYORSA
+                if (!isGameOver) {
+                    switch (event.key.keysym.sym) {
+                        case SDLK_UP:    frog.y -= SATIR_YUKSEKLIGI; frogAngle = 0.0; break; //Yukarı 0 derece
+                        case SDLK_DOWN:  frog.y += SATIR_YUKSEKLIGI; frogAngle = 180.0; break; //Aşağı 180 derece
+                        case SDLK_LEFT:  frog.x -= 60; frogAngle = 270.0; break; //Sola 270 derece
+                        case SDLK_RIGHT: frog.x += 60; frogAngle = 90.0; break; //Sağa 90 derece
+                        case SDLK_ESCAPE: running = false; break; 
+                    }
+                } 
+                // 2. DURUM: OYUN BİTTİYSE (GAME OVER EKRANI)
+                else {
+                    // Sadece çıkışa (ESC) veya Yeniden Başlatmaya (R) izin ver
+                    if (event.key.keysym.sym == SDLK_ESCAPE) {
+                        running = false;
+                    }
+                    else if (event.key.keysym.sym == SDLK_r) {
+                        // --- RESTART (YENİDEN BAŞLATMA) AYARLARI ---
+                        isGameOver = false;
+                        can = 3;
+                        frog.x = (SCREEN_WIDTH / 2) - (frog.w / 2);
+                        frog.y = 545;
+                        frogAngle = 0.0;
+                    }
+                }
             }
         } 
 
@@ -248,7 +267,8 @@ int main(int argc, char* argv[]) {
  
         // Eğer oyun bittiyse yazıyı ekrana bas
         if (isGameOver) {
-            SDL_RenderCopy(renderer, yaziDokusu, NULL, &yaziKutusu);
+            SDL_RenderCopy(renderer, yaziDokusu, NULL, &yaziKutusu); // GAME OVER yazısı
+            SDL_RenderCopy(renderer, altYaziDokusu, NULL, &altYaziKutusu); // Alt yazı
         }
         // 6. Ekrana Yansıt
         SDL_RenderPresent(renderer);
@@ -265,6 +285,7 @@ int main(int argc, char* argv[]) {
     SDL_DestroyTexture(kurbagaDokusu);
     SDL_DestroyTexture(arabaDokusu);
     SDL_DestroyTexture(yaziDokusu);
+    SDL_DestroyTexture(altYaziDokusu);
     TTF_CloseFont(font);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
