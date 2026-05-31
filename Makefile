@@ -23,3 +23,5 @@ play-sandbox: sandbox
 # Ana oyunu hem derleyip hem çalıştırmak için
 play: all
 	./bin/frogger	
+	# ... 
+	
