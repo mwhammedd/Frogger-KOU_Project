@@ -26,11 +26,19 @@ int main(int argc, char* argv[]) {
     }
 
     // Pencere ve Renderer oluştur
-    SDL_Window* window = SDL_CreateWindow("Frogger - Muhammed Emin Aksu - 250229085", 
-                                          SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 
-                                          SCREEN_WIDTH, SCREEN_HEIGHT, 0);
+    // Pencereyi oluştur /////TAM EKRAN OLARAK AÇILMA EKLENDI.
+    SDL_Window* window = SDL_CreateWindow("Frogger", 
+                                          SDL_WINDOWPOS_CENTERED, 
+                                          SDL_WINDOWPOS_CENTERED, 
+                                          SCREEN_WIDTH, 
+                                          SCREEN_HEIGHT, 
+                                          SDL_WINDOW_SHOWN | SDL_WINDOW_FULLSCREEN_DESKTOP);
     
+    // Çiziciyi oluştur
     SDL_Renderer* renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+    
+    // ÖNEMLİ: Çözünürlüğü tam ekrana göre bozmadan otomatik ölçekle...
+    SDL_RenderSetLogicalSize(renderer, SCREEN_WIDTH, SCREEN_HEIGHT);
 
     ///////// 2. OYUN NESNELERİNİ TANIMLA
     
@@ -86,7 +94,7 @@ int main(int argc, char* argv[]) {
     kutukler[6] = {20, 70, 100, 40};   kutukHizlari[6] = 4;
     kutukler[7] = {(SCREEN_WIDTH / 3) + 20, 70, 100, 40};  kutukHizlari[7] = 4;
     kutukler[8] = {2 * (SCREEN_WIDTH / 3) + 20, 70, 100, 40};  kutukHizlari[8] = 4;
-        
+
     
     bool running = true;
     SDL_Event event;
@@ -428,9 +436,24 @@ int main(int argc, char* argv[]) {
                     SDL_Rect skorKutusu = {SCREEN_WIDTH - 200, 10, 180, 40}; // X, Y, Genişlik, Yükseklik
                     SDL_RenderCopy(renderer, skorDokusu, NULL, &skorKutusu);
                     
-                    // 4. HAYATİ KISIM: RAM şişmesin diye oluşturulan dokuyu HEMEN SİL!
+                    // 4. önemlii: RAM şişmesin diye oluşturulan dokuyu HEMEN SİL.
                     SDL_FreeSurface(skorYuzeyi);
                     SDL_DestroyTexture(skorDokusu);
+
+                // --- ESC ÇIKIŞ BİLGİSİ (Arayüz) ---
+                        string escMetni = "ESC - Cikis";
+                        
+                        // 1. Metni yüzeye ve dokuya çevir (Gözü çok almasın diye açık gri yapabiliriz: 200, 200, 200)
+                        SDL_Surface* escYuzeyi = TTF_RenderText_Solid(font, escMetni.c_str(), {200, 200, 200, 255});
+                        SDL_Texture* escDokusu = SDL_CreateTextureFromSurface(renderer, escYuzeyi);
+                        
+                        // 2. Sol üst köşeye yerleştir
+                        SDL_Rect escKutusu = {20, 15, 120, 30}; // X: 20, Y: 15, Genişlik: 120, Yükseklik: 30
+                        SDL_RenderCopy(renderer, escDokusu, NULL, &escKutusu);
+                        
+                        // 3. önemlii: RAM şişmesin diye hemen sil. (Bu bilgi sürekli ekranda kalacak ama RAM'de yer kaplamasın).
+                        SDL_FreeSurface(escYuzeyi);
+                        SDL_DestroyTexture(escDokusu);                    
  
         ///7. Eğer oyun bittiyse yazıyı ekrana bas
         if (isGameOver) {
