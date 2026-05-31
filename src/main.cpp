@@ -495,8 +495,8 @@ int main(int argc, char* argv[]) {
             SDL_Surface* sureYuzeyi = TTF_RenderText_Solid(font, sureMetni.c_str(), sureRengi);
             SDL_Texture* sureDokusu = SDL_CreateTextureFromSurface(renderer, sureYuzeyi);
             
-            // Ekranın tam üst ortasına yerleştir
-            SDL_Rect sureKutusu = {(SCREEN_WIDTH / 2) - 60, 10, 120, 40}; 
+            // Ekranın altına altına ortalayarak yerleştir
+            SDL_Rect sureKutusu = {(SCREEN_WIDTH / 2) - 60, SCREEN_HEIGHT - 45, 120, 40}; 
             SDL_RenderCopy(renderer, sureDokusu, NULL, &sureKutusu);
             
             SDL_FreeSurface(sureYuzeyi);
